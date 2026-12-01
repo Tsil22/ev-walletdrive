@@ -2,17 +2,17 @@
   "defaults": {
     "ac": 0.4,
     "dc": 0.52,
-    "diesel": 1.995,
-    "fuel": 1.923,
+    "diesel": 1.96,
+    "fuel": 1.9,
     "home": 0.169
   },
   "diesel": {
-    "date": "2026-11-23",
-    "price": 1.995
+    "date": "2026-11-28",
+    "price": 1.96
   },
   "fuel": {
-    "date": "2026-11-23",
-    "price": 1.923
+    "date": "2026-11-28",
+    "price": 1.9
   },
   "home": [
     {
@@ -206,8 +206,8 @@
       "url": "https://www.odigostoupoliti.eu/dei-times-revmatos-noemvriou-2026-gia-prasino-kitrino-mple/"
     },
     {
-      "title": "protothema.gr (καύσιμα 23/11)",
-      "url": "https://www.protothema.gr/economy/article/1916004/upohoroun-oi-times-ton-kausimon-sto-1923-i-amoluvdi-panelladika-sto-1889-stin-attiki/"
+      "title": "kalimera-ellada.gr (καύσιμα 28/11)",
+      "url": "https://www.kalimera-ellada.gr/kafsima-petrelaio-thermansis-times-epidotisi-28-noemvriou-2026/"
     },
     {
       "title": "selectra.gr (πάροχοι Νοέ. 2026)",
@@ -298,5 +298,5 @@
       "price": 0.145
     }
   ],
-  "updated": "2026-11-27"
+  "updated": "2026-11-30"
 }
