@@ -1707,10 +1707,12 @@ function renderLog(){
   const prevM=ss.filter(s=>s.date<ym+"-01"), prevOdo=Math.max(0,...prevM.map(s=>s.odo||0));
   const mBase=prevOdo>0?prevOdo:(!prevM.length?(DO||0):-1), mDrv=drv>0&&mBase>=0&&odoNow>mBase?odoNow-mBase:0;
   const mKm=mDrv>0?mDrv:thisM.reduce((a,s)=>a+kmOf(s),0), mF=mDrv>0?mKm/100*S.p.ice*S.p.fuel:thisM.reduce((a,s)=>a+fuelOf(s),0);
-  const tS=tF-tc, mS=mF-mc;
+  // μήνας: καύσιμο για τα km του μήνα μείον το ρεύμα που αντιστοιχεί σε αυτά τα km (μέσο €/km), όχι ό,τι πληρώθηκε —
+  // αλλιώς στην αρχή του μήνα μια φόρτιση που δεν έχει ακόμα οδηγηθεί βγάζει «Επιπλέον»
+  const cpk=tKm>0?tc/tKm:0, tS=tF-tc, mS=mDrv>0&&cpk>0?mF-mKm*cpk:mF-mc;
   // ηλιακά: kWh από τα πάνελ και πόσα γλίτωσες σε σχέση με το ρεύμα του δικτύου
   const pvSs=ss.filter(s=>s.pv>0), pvK=pvSs.reduce((a,s)=>a+s.kwh*s.pv/100,0), pvS=Math.max(0,pvSs.reduce((a,s)=>a+s.kwh*S.p.home-s.cost,0));
-  LOGX={real,mc,mS,mKm,mk,tS,n:ss.length,odo:odoNow,drv,dc:dKm>=150&&dE>0&&dE/dKm*100>=8&&dE/dKm*100<=35?dE/dKm*100:null,dKm};
+  LOGX={real,mc,mS,mKm,mk,tS,cpk,mDrv,n:ss.length,odo:odoNow,drv,dc:dKm>=150&&dE>0&&dE/dKm*100>=8&&dE/dKm*100<=35?dE/dKm*100:null,dKm};
   $("l_saveCard").style.display=ss.length?"":"none";
   $("l_save").innerHTML=
     stat(mS>=0?"Οικονομία μήνα":"Επιπλέον μήνα",eur(Math.abs(mS)),mS>=0?"good":"warnc")+
@@ -2478,7 +2480,7 @@ function renderHome(){
   // Μήνας
   const L=LOGX;
   $("t_month").innerHTML=stat("Ξόδεψες",eur(L.mc),"good")+stat("Χιλιόμετρα",nf(L.mKm,0)+" <small>km</small>")+
-    stat("Ανά 100 km",L.mKm>0?eur(L.mc/L.mKm*100):"—")+stat(L.mS>=0?"Γλίτωσες vs θερμικό":"Επιπλέον vs θερμικό",eur(Math.abs(L.mS)),L.mS>=0?"good":"warnc");
+    stat("Ανά 100 km",L.mKm>0?eur((L.mDrv>0&&L.cpk>0?L.cpk:L.mc/L.mKm)*100):"—")+stat(L.mS>=0?"Γλίτωσες vs θερμικό":"Επιπλέον vs θερμικό",eur(Math.abs(L.mS)),L.mS>=0?"good":"warnc");
   renderBud(); budCheck();
   // Δίκτυα
   const c=[["AC","ac"],["DC","dc"],["HPC ≥150 kW","hpc"]].map(([l,k])=>[l,cheapest(k)]);
