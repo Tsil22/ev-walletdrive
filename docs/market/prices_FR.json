@@ -71,13 +71,14 @@
       "name": "Allego"
     },
     {
-      "ac": 0.29,
-      "dc": 0.39,
+      "ac": 0.18,
+      "dc": 0.29,
       "hpc": null,
-      "name": "Lidl"
+      "name": "Lidl",
+      "note": "με εφαρμογή"
     },
     {
-      "ac": 0.25,
+      "ac": 0.19,
       "dc": 0.45,
       "hpc": null,
       "name": "E.Leclerc"
@@ -143,6 +144,10 @@
     {
       "title": "selectra.info (EDF Tarif Bleu 8/2026)",
       "url": "https://selectra.info/energie/fournisseurs/edf/tarifs/tarif-bleu"
+    },
+    {
+      "title": "tesla-mag.com (11/2026)",
+      "url": "https://www.tesla-mag.com/?p=120073"
     }
   ],
   "tariffs": [
@@ -162,5 +167,5 @@
       "name": "EDF Tarif Bleu Heures Creuses"
     }
   ],
-  "updated": "2026-11-28"
+  "updated": "2026-12-01"
 }
