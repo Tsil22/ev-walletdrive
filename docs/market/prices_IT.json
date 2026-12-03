@@ -22,9 +22,9 @@
   ],
   "networks": [
     {
-      "ac": 0.69,
-      "dc": 0.76,
-      "hpc": 0.82,
+      "ac": 0.67,
+      "dc": 0.75,
+      "hpc": 0.83,
       "name": "Enel X Way"
     },
     {
@@ -115,6 +115,14 @@
       "fee": 71.88,
       "hpc": 0.49,
       "name": "Ionity Motion"
+    },
+    {
+      "ac": 0.62,
+      "base": "Enel X Way",
+      "dc": 0.7,
+      "fee": 48,
+      "hpc": 0.78,
+      "name": "Enel X Way Plug & Go Super"
     }
   ],
   "sources": [
@@ -133,6 +141,10 @@
     {
       "title": "ARERA (tutela vulnerabilità IV trim. 2026)",
       "url": "https://www.arera.it/comunicati-stampa/dettaglio/elettricita-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili"
+    },
+    {
+      "title": "Enel X Way tariffe",
+      "url": "https://enel.it/en-us/mobilita-elettrica/tariffe-abbonamenti"
     }
   ],
   "tariffs": [
@@ -149,5 +161,5 @@
       "price": 0.4343
     }
   ],
-  "updated": "2026-11-28"
+  "updated": "2026-12-02"
 }
