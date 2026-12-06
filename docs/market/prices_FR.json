@@ -2,17 +2,17 @@
   "defaults": {
     "ac": 0.4,
     "dc": 0.51,
-    "diesel": 2.098,
-    "fuel": 2.002,
+    "diesel": 2.019,
+    "fuel": 1.959,
     "home": 0.2001
   },
   "diesel": {
-    "date": "2026-11-23",
-    "price": 2.098
+    "date": "2026-11-30",
+    "price": 2.019
   },
   "fuel": {
-    "date": "2026-11-23",
-    "price": 2.002
+    "date": "2026-11-30",
+    "price": 1.959
   },
   "home": [
     {
@@ -167,5 +167,5 @@
       "name": "EDF Tarif Bleu Heures Creuses"
     }
   ],
-  "updated": "2026-12-01"
+  "updated": "2026-12-05"
 }
