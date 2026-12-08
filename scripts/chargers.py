@@ -169,7 +169,9 @@ def main():
 
     doc = {"updated": stamp, "since": since, "src": "ΜΥΦΑΗ (Υπουργείο Υποδομών και Μεταφορών)",
            "url": "https://electrokinisi.yme.gov.gr/public/ChargingPoints/",
-           "total": {"loc": len(new), "pts": sum(v[5] for v in new.values())}, "nets": nets, "ch": allch}
+           "total": {"loc": len(new), "pts": sum(v[5] for v in new.values())}, "nets": nets, "ch": allch,
+           # ταχυφορτιστές (DC) με συντεταγμένες, για τις προτάσεις στάσεων του σχεδιασμού διαδρομής: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW]
+           "dcl": sorted([[v[0], "" if v[0] == OTHER else v[1]] + v[2:7] for v in new.values() if v[7] and v[3] is not None], key=lambda v: (v[3], v[4]))}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     write_snapshot({"date": stamp, "since": since, "locs": new})
