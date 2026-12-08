@@ -2379,7 +2379,7 @@ function chKm(a,b){const r=Math.PI/180, x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(
 function chMatch(c){const n=chN(); if(n.m==="off"||c.t!=="+") return false; if(n.m==="dc"&&!c.dc) return false;
   if(n.r>0){ if(c.lat==null) return false; if(chKm(CH_LL[n.c],[c.lat,c.lon])>n.r) return false; } return true}
 function chNew(){ if(CC!=="GR"||!CHG||!CHG.ch) return []; let seen=null; try{seen=localStorage.getItem("ev-chseen")}catch(e){}
-  if(!seen){ try{localStorage.setItem("ev-chseen",CHG.updated)}catch(e){} return []; } // πρώτη φορά σε αυτή τη συσκευή: δεν δείχνουμε τα παλιά
+  if(!seen){ seen=chgSince(2); try{localStorage.setItem("ev-chseen",seen)}catch(e){} } // πρώτη φορά σε αυτή τη συσκευή: μόνο της τελευταίας ημέρας
   return CHG.ch.filter(c=>c.d>seen&&chMatch(c)).sort((x,y)=>y.d.localeCompare(x.d)||(y.dc-x.dc)||(y.kw-x.kw)) }
 function chSeenNow(){ if(CHG){try{localStorage.setItem("ev-chseen",CHG.updated)}catch(e){}} renderChN() }
 function renderChN(){ const card=$("t_chCard"); if(!card) return; const L=chNew(); card.hidden=!L.length;
