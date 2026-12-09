@@ -1750,7 +1750,7 @@ function renderLog(){
   const cpk=tKm>0?tc/tKm:0, tS=tF-tc, mS=mDrv>0&&cpk>0?mF-mKm*cpk:mF-mc;
   // ηλιακά: kWh από τα πάνελ και πόσα γλίτωσες σε σχέση με το ρεύμα του δικτύου
   const pvSs=ss.filter(s=>s.pv>0), pvK=pvSs.reduce((a,s)=>a+s.kwh*s.pv/100,0), pvS=Math.max(0,pvSs.reduce((a,s)=>a+s.kwh*S.p.home-s.cost,0));
-  LOGX={real,mc,mS,mKm,mk,tS,cpk,mDrv,allC:S.sessions.reduce((a,s)=>a+(+s.cost||0),0),allK:S.sessions.reduce((a,s)=>a+(+s.kwh||0),0),allN:S.sessions.length,n:ss.length,odo:odoNow,drv,dc:dKm>=150&&dE>0&&dE/dKm*100>=8&&dE/dKm*100<=35?dE/dKm*100:null,dKm};
+  LOGX={DO, d0:stS?stS.date:null, real,mc,mS,mKm,mk,tS,cpk,mDrv,allC:S.sessions.reduce((a,s)=>a+(+s.cost||0),0),allK:S.sessions.reduce((a,s)=>a+(+s.kwh||0),0),allN:S.sessions.length,n:ss.length,odo:odoNow,drv,dc:dKm>=150&&dE>0&&dE/dKm*100>=8&&dE/dKm*100<=35?dE/dKm*100:null,dKm};
   $("l_saveCard").style.display=ss.length?"":"none"; $("l_statsEmpty").style.display=ss.length?"none":"";
   $("l_save").innerHTML=
     stat(mS>=0?"Οικονομία μήνα":"Επιπλέον μήνα",eur(Math.abs(mS)),mS>=0?"good":"warnc")+
@@ -1909,9 +1909,12 @@ async function makePdf(){
   const btn=$("pdf_btn"); btn.disabled=true;
   try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
   // χλμ περιόδου: από την τελευταία καταγραφή πριν την περίοδο (ή την πρώτη μέσα) έως την τελευταία μέσα
-  const all=S.sessions.concat(S.exp||[]).filter(x=>x.odo).map(x=>({d:x.date,o:x.odo})).sort((x,y)=>x.d.localeCompare(y.d)||x.o-y.o);
+  const all=S.sessions.concat(S.exp||[]).filter(x=>x.odo).map(x=>({d:x.date,o:x.odo}));
+  // αρχή καταγραφής (παραλαβή): χλμ καντράν εκείνη τη μέρα, ακόμα κι αν είναι 0 (καινούριο αυτοκίνητο)
+  if(LOGX.d0&&LOGX.DO!=null&&!all.some(x=>x.d<=LOGX.d0)) all.push({d:LOGX.d0,o:+LOGX.DO||0});
+  all.sort((x,y)=>x.d.localeCompare(y.d)||x.o-y.o);
   const before=all.filter(x=>x.d.slice(0,7)<a).pop(), inside=all.filter(x=>inR(x.d));
-  const o0=before?before.o:(inside[0]&&inside[0].o), o1=inside.length?inside[inside.length-1].o:null, km=o0!=null&&o1!=null&&o1>o0?o1-o0:null;
+  const o0=before?before.o:(inside[0]?inside[0].o:null), o1=inside.length?inside[inside.length-1].o:null, km=o0!=null&&o1!=null&&o1>o0?o1-o0:null;
   const kwh=ss.reduce((t,x)=>t+(+x.kwh||0),0), cost=ss.reduce((t,x)=>t+(+x.cost||0),0), xc=xs.reduce((t,x)=>t+(+x.amt||0),0);
   const car=CARS.find(c=>c[0]===S.p.model), carName=(S.nick?S.nick+" · ":"")+(car?car[1]+" "+car[2]:T("Αυτοκίνητο"));
   const mName=ym=>new Date(ym+"-15").toLocaleDateString(LOCALE,{month:"long",year:"numeric"});
