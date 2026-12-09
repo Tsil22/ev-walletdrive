@@ -20,6 +20,18 @@ OUT = "docs/market/chargers.json"
 KEEP_DAYS = 90
 MAX_CH = 600
 OTHER = "Άλλοι μικροί φορείς"
+ALL_OUT = "docs/market/chargers_all.json"
+# Περιφέρειες (σειρά = δείκτης στη λίστα) και ταχυδρομικοί κώδικες (2 πρώτα ψηφία) → Περιφέρεια
+REGIONS = ["Αττική", "Κεντρική Μακεδονία", "Ανατολική Μακεδονία και Θράκη", "Δυτική Μακεδονία", "Ήπειρος", "Θεσσαλία",
+           "Ιόνια Νησιά", "Δυτική Ελλάδα", "Στερεά Ελλάδα", "Πελοπόννησος", "Βόρειο Αιγαίο", "Νότιο Αιγαίο", "Κρήτη"]
+TK = {}
+for a, b, r in [(10, 19, 0), (20, 24, 9), (25, 27, 7), (28, 29, 6), (30, 30, 7), (31, 31, 6), (32, 36, 8), (37, 43, 5),
+                (44, 48, 4), (49, 49, 6), (50, 53, 3), (54, 63, 1), (64, 69, 2), (70, 74, 12), (80, 83, 10), (84, 85, 11)]:
+    for x in range(a, b + 1):
+        TK[x] = r
+# κέντρα Περιφερειών, όταν λείπει ή είναι λάθος ο Τ.Κ.
+RC = [(38.0, 23.75), (40.7, 23.0), (41.0, 25.3), (40.4, 21.6), (39.6, 20.7), (39.5, 22.3), (39.0, 20.4), (38.4, 21.6),
+      (38.6, 22.9), (37.4, 22.3), (39.2, 26.2), (36.8, 25.9), (35.2, 24.9)]
 
 # όνομα δικτύου στην εφαρμογή: πρώτα από (party_id, operator), μετά από party_id
 BY_OP = {
@@ -161,14 +173,55 @@ def dcl_of(new, bad):
                   key=lambda v: (v[3], v[4]))
 
 
+def region_of(loc, lat, lon):
+    pc = "".join(ch for ch in str(loc.get("postal_code") or "") if ch.isdigit())
+    r = TK.get(int(pc[:2])) if len(pc) == 5 else None
+    if lat is None:
+        return r
+    near = min(range(len(RC)), key=lambda i: (RC[i][0] - lat) ** 2 + ((RC[i][1] - lon) * 0.8) ** 2)
+    if r is None:
+        return near
+    # Τ.Κ. που δεν ταιριάζει καθόλου με τη θέση (λάθος καταχώριση) → η πλησιέστερη Περιφέρεια
+    d = ((RC[r][0] - lat) ** 2 + ((RC[r][1] - lon) * 0.8) ** 2) ** 0.5
+    return r if d < 2.2 else near
+
+
+def write_all(locs, bad, stamp):
+    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα]"""
+    known = set(BY_OP.values()) | set(BY_PARTY.values())
+    rows = []
+    size = collections.Counter(net_of(l) for l in locs)
+    for l in locs:
+        if not l.get("publish", True) or not l.get("id"):
+            continue
+        v = compact(l)
+        if v[5] <= 0 or v[3] is None:
+            continue
+        mask = 0
+        for e in l.get("evses") or []:
+            if e.get("status") == "REMOVED":
+                continue
+            for c in e.get("connectors") or []:
+                if c.get("power_type") == "DC":
+                    mask |= 4 if (c.get("max_electric_power") or 0) >= 150000 else 2
+                else:
+                    mask |= 1
+        net = v[0] if (v[0] in known or size[v[0]] >= 5) else OTHER
+        rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0)])
+    rows.sort(key=lambda r: (r[8], r[2], r[1]))
+    json.dump({"updated": stamp, "regions": REGIONS, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    print("chargers: list of %d locations for the app" % len(rows))
+
+
 def add_dyn(path_dyn=None):
     """Μόνο το δυναμικό μέρος (τιμές + βλάβες) πάνω σε υπάρχον chargers.json, π.χ. όταν το στατικό έχει ήδη περαστεί."""
     snap = read_json(SNAP, None)
     doc = read_json(OUT, None)
     if not snap or not doc:
         return
-    locs, _ = load_zip(None)
+    locs, stamp = load_zip(None)
     reg, bad = dyn_info(locs, path_dyn)
+    write_all(locs, bad, stamp)
     if reg:
         doc["reg"] = reg
         doc["dcl"] = dcl_of(snap["locs"], bad)
@@ -250,6 +303,7 @@ def main():
            # ταχυφορτιστές για τις προτάσεις στάσεων στο Ταξίδι (δες dcl_of)
            "dcl": dcl_of(new, {})}
     reg, bad = dyn_info(locs)
+    write_all(locs, bad, stamp)
     if reg:
         doc["reg"] = reg  # τιμές επισκεπτών ανά δίκτυο από το Μητρώο {d, n:{δίκτυο:[AC,DC,HPC]}}
         doc["dcl"] = dcl_of(new, bad)

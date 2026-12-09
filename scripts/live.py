@@ -5,7 +5,7 @@
 Γράφει {"t": ώρα δεδομένων (UTC ISO), "s": {"lat,lon": [ελεύθερα, σε χρήση, χαλασμένα, σύνολο]}}
 για κάθε τοποθεσία με συντεταγμένες. Το κλειδί είναι ίδιο με τα lat/lon (5 δεκαδικά) του chargers.json.
 """
-import io, json, sys, zipfile, datetime, urllib.request
+import io, json, sys, zipfile, datetime, urllib.request, email.utils
 
 BASE = "https://electrokinisi.yme.gov.gr/public/static_files/"
 FREE = {"AVAILABLE"}
@@ -15,9 +15,14 @@ BAD = {"OUTOFORDER", "INOPERATIVE"}
 
 def get(name):
     req = urllib.request.Request(BASE + name, headers={"User-Agent": "ev-walletdrive-bot"})
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(req, timeout=120).read()))
+    r = urllib.request.urlopen(req, timeout=120)
+    z = zipfile.ZipFile(io.BytesIO(r.read()))
     info = z.infolist()[0]
-    return json.loads(z.read(info).decode("utf-8-sig"))["Locations"], info.date_time
+    try:  # ώρα του αρχείου από το Last-Modified (UTC)· η ώρα μέσα στο zip δεν έχει ζώνη
+        t = email.utils.parsedate_to_datetime(r.headers.get("Last-Modified")).astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    except Exception:
+        t = datetime.datetime.utcnow()
+    return json.loads(z.read(info).decode("utf-8-sig"))["Locations"], t
 
 
 def main(out):
@@ -47,8 +52,7 @@ def main(out):
                 a[1] += 1
             elif x in BAD:
                 a[2] += 1
-    # η ώρα μέσα στο zip είναι ήδη UTC (ίδια με το Last-Modified του αρχείου)
-    t = datetime.datetime(*dt[:6])
+    t = dt
     json.dump({"t": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "s": s}, open(out, "w"), separators=(",", ":"))
     print("live: %d locations, file time %s" % (len(s), t))
 
