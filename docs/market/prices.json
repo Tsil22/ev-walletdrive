@@ -2,17 +2,17 @@
   "defaults": {
     "ac": 0.4,
     "dc": 0.52,
-    "diesel": 1.93,
-    "fuel": 1.9,
+    "diesel": 1.917,
+    "fuel": 1.88,
     "home": 0.169
   },
   "diesel": {
-    "date": "2026-12-01",
-    "price": 1.93
+    "date": "2026-12-05",
+    "price": 1.917
   },
   "fuel": {
-    "date": "2026-11-28",
-    "price": 1.9
+    "date": "2026-12-05",
+    "price": 1.88
   },
   "home": [
     {
@@ -206,8 +206,8 @@
       "url": "https://www.odigostoupoliti.eu/dei-times-revmatos-dekemvriou-2026-gia-prasino-kitrino-mple/"
     },
     {
-      "title": "ergasiodromio.gr (καύσιμα 1/12)",
-      "url": "https://ergasiodromio.gr/ay3hsh-sta-kaysima-kai-th-benzinh-pws-diamorfwnontai-oi-times-sthn-antlia-apo-shmera-1-dekembrioy-kai-ti-isxyei-gia-to-epidoma/"
+      "title": "insider.gr (καύσιμα 5/12)",
+      "url": "https://www.insider.gr/oikonomia/435526/kaysima-parathyro-gia-fthinotera-gemismata-prin-apo-ta-hristoygenna-kai-i"
     },
     {
       "title": "selectra.gr (πάροχοι Νοέ. 2026)",
@@ -298,5 +298,5 @@
       "price": 0.145
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-08"
 }
