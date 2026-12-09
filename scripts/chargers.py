@@ -12,6 +12,9 @@
 import io, json, math, os, sys, zipfile, datetime, urllib.request, collections
 
 URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.static.data.latest.json.zip"
+# δυναμικό αρχείο (κάθε 10 λεπτά): κατάσταση κάθε σημείου και τιμή χωρίς λογαριασμό (OCPI tariffs)
+DYN_URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.dynamic.data.latest.json.zip"
+BAD = {"OUTOFORDER", "INOPERATIVE"}
 SNAP = "data/chargers-snapshot.json"
 OUT = "docs/market/chargers.json"
 KEEP_DAYS = 90
@@ -41,11 +44,11 @@ def net_of(loc):
     return BY_OP.get((p, op)) or BY_OP.get((p, sub)) or BY_PARTY.get(p) or op or p or "?"
 
 
-def load_zip(path):
+def load_zip(path, url=URL):
     if path:
         raw = open(path, "rb").read()
     else:
-        req = urllib.request.Request(URL, headers={"User-Agent": "ev-walletdrive-bot"})
+        req = urllib.request.Request(url, headers={"User-Agent": "ev-walletdrive-bot"})
         raw = urllib.request.urlopen(req, timeout=120).read()
     z = zipfile.ZipFile(io.BytesIO(raw))
     info = z.infolist()[0]
@@ -100,6 +103,79 @@ def write_snapshot(snap):
         f.write("}}\n")
 
 
+def dyn_info(locs, path=None):
+    """Από το δυναμικό αρχείο: τιμές επισκεπτών ανά δίκτυο {δίκτυο: [AC, DC, HPC]} και χαλασμένα σημεία ανά τοποθεσία."""
+    try:
+        dl, dstamp = load_zip(path, DYN_URL)
+    except Exception as e:
+        print("chargers: dynamic file failed: %s" % e)
+        return None, {}
+    sl = {l["id"]: l for l in locs if l.get("id")}
+    prices = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+    bad = collections.Counter()
+    for l in dl:
+        st = sl.get(l.get("id"))
+        if not st:
+            continue
+        net = net_of(st)
+        kind = {}
+        for e in st.get("evses") or []:
+            for c in e.get("connectors") or []:
+                kw = (c.get("max_electric_power") or 0) / 1000
+                kind[(e.get("uid"), c.get("id"))] = "ac" if c.get("power_type") != "DC" else ("hpc" if kw >= 150 else "dc")
+        for e in l.get("evses") or []:
+            if e.get("status") in BAD:
+                bad[l["id"]] += 1
+            for c in e.get("connectors") or []:
+                k = kind.get((e.get("uid"), c.get("id")))
+                if not k:
+                    continue
+                for t in c.get("_openapiTariffs") or []:
+                    if t.get("type") not in ("AD_HOC_PAYMENT", "DEFAULT"):
+                        continue
+                    for el in t.get("elements") or []:
+                        for pc in el.get("price_components") or []:
+                            try:
+                                g = float(pc.get("price")) * (1 + float(pc.get("vat") or 0) / 100)
+                            except Exception:
+                                continue
+                            if pc.get("type") == "ENERGY" and 0.05 < g < 1.5:
+                                prices[net][k][round(g, 2)] += 1
+    known = set(BY_OP.values()) | set(BY_PARTY.values())
+    reg = {}
+    for net, kk in prices.items():
+        if net not in known:
+            continue
+        row = []
+        for k in ("ac", "dc", "hpc"):
+            c = kk.get(k)
+            row.append(c.most_common(1)[0][0] if c and sum(c.values()) >= 10 else None)
+        if any(row):
+            reg[net] = row
+    return {"d": dstamp, "n": reg}, bad
+
+
+def dcl_of(new, bad):
+    """ταχυφορτιστές (DC) με συντεταγμένες: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, χαλασμένα σημεία]"""
+    return sorted([[v[0], "" if v[0] == OTHER else v[1]] + v[2:7] + [bad.get(k, 0)] for k, v in new.items() if v[7] and v[3] is not None],
+                  key=lambda v: (v[3], v[4]))
+
+
+def add_dyn(path_dyn=None):
+    """Μόνο το δυναμικό μέρος (τιμές + βλάβες) πάνω σε υπάρχον chargers.json, π.χ. όταν το στατικό έχει ήδη περαστεί."""
+    snap = read_json(SNAP, None)
+    doc = read_json(OUT, None)
+    if not snap or not doc:
+        return
+    locs, _ = load_zip(None)
+    reg, bad = dyn_info(locs, path_dyn)
+    if reg:
+        doc["reg"] = reg
+        doc["dcl"] = dcl_of(snap["locs"], bad)
+        json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+        print("chargers: visitor prices for %d networks, %d locations with broken points" % (len(reg["n"]), len(bad)))
+
+
 def main():
     locs, stamp = load_zip(sys.argv[1] if len(sys.argv) > 1 else None)
     new = {l["id"]: compact(l) for l in locs if l.get("publish", True) and l.get("id")}
@@ -117,7 +193,8 @@ def main():
     skipped = []
 
     if old_snap and old_snap.get("date") == stamp:
-        print("chargers: registry file %s already processed, nothing to do" % stamp)
+        print("chargers: registry file %s already processed; refreshing prices and broken points only" % stamp)
+        add_dyn()
         return
     if old_snap:
         since = old_snap.get("since") or old_snap["date"]
@@ -170,12 +247,17 @@ def main():
     doc = {"updated": stamp, "since": since, "src": "ΜΥΦΑΗ (Υπουργείο Υποδομών και Μεταφορών)",
            "url": "https://electrokinisi.yme.gov.gr/public/ChargingPoints/",
            "total": {"loc": len(new), "pts": sum(v[5] for v in new.values())}, "nets": nets, "ch": allch,
-           # ταχυφορτιστές (DC) με συντεταγμένες, για τις προτάσεις στάσεων του σχεδιασμού διαδρομής: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW]
-           "dcl": sorted([[v[0], "" if v[0] == OTHER else v[1]] + v[2:7] for v in new.values() if v[7] and v[3] is not None], key=lambda v: (v[3], v[4]))}
+           # ταχυφορτιστές για τις προτάσεις στάσεων στο Ταξίδι (δες dcl_of)
+           "dcl": dcl_of(new, {})}
+    reg, bad = dyn_info(locs)
+    if reg:
+        doc["reg"] = reg  # τιμές επισκεπτών ανά δίκτυο από το Μητρώο {d, n:{δίκτυο:[AC,DC,HPC]}}
+        doc["dcl"] = dcl_of(new, bad)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     write_snapshot({"date": stamp, "since": since, "locs": new})
     c = collections.Counter(x["t"] for x in ch)
+    print("chargers: visitor prices for %d networks" % len((doc.get("reg") or {}).get("n", {})))
     print("chargers %s: %d locations, %d points; today +%d new, -%d removed, %d point changes%s" % (
         stamp, len(new), doc["total"]["pts"], c["+"], c["-"], c["+p"] + c["-p"],
         ("; skipped as feed errors: " + ", ".join(skipped)) if skipped else ""))
