@@ -21,6 +21,7 @@ KEEP_DAYS = 90
 MAX_CH = 600
 OTHER = "Άλλοι μικροί φορείς"
 ALL_OUT = "docs/market/chargers_all.json"
+DIMOI = "data/dimoi.json"  # όρια δήμων (geoBoundaries GRC ADM3, Καλλικράτης)
 # Περιφέρειες (σειρά = δείκτης στη λίστα) και ταχυδρομικοί κώδικες (2 πρώτα ψηφία) → Περιφέρεια
 REGIONS = ["Αττική", "Κεντρική Μακεδονία", "Ανατολική Μακεδονία και Θράκη", "Δυτική Μακεδονία", "Ήπειρος", "Θεσσαλία",
            "Ιόνια Νησιά", "Δυτική Ελλάδα", "Στερεά Ελλάδα", "Πελοπόννησος", "Βόρειο Αιγαίο", "Νότιο Αιγαίο", "Κρήτη"]
@@ -186,8 +187,51 @@ def region_of(loc, lat, lon):
     return r if d < 2.2 else near
 
 
+_DM = None
+
+
+def _dimoi():
+    global _DM
+    if _DM is None:
+        _DM = []
+        try:
+            for n, polys in json.load(open(DIMOI, encoding="utf8"))["d"]:
+                for p in polys:
+                    xs = [c[0] for c in p[0]]; ys = [c[1] for c in p[0]]
+                    _DM.append((n, p, min(xs), max(xs), min(ys), max(ys)))
+        except (OSError, ValueError, KeyError):
+            pass
+    return _DM
+
+
+def _inside(x, y, ring):
+    c, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def dimos_of(lat, lon):
+    """Ο δήμος του σημείου· αν πέφτει λίγο έξω από τα (απλοποιημένα) όρια, π.χ. στην ακτή, ο πλησιέστερος ως ~6 km."""
+    dm = _dimoi()
+    for n, p, x0, x1, y0, y1 in dm:
+        if x0 <= lon <= x1 and y0 <= lat <= y1 and _inside(lon, lat, p[0]) and not any(_inside(lon, lat, h) for h in p[1:]):
+            return n
+    best, bd = None, 0.06 ** 2
+    for n, p, x0, x1, y0, y1 in dm:
+        if x0 - 0.05 <= lon <= x1 + 0.05 and y0 - 0.05 <= lat <= y1 + 0.05:
+            for x, y in p[0]:
+                d = ((x - lon) * 0.8) ** 2 + (y - lat) ** 2
+                if d < bd:
+                    best, bd = n, d
+    return best
+
+
 def write_all(locs, bad, stamp):
-    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα]"""
+    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος]"""
     known = set(BY_OP.values()) | set(BY_PARTY.values())
     rows = []
     size = collections.Counter(net_of(l) for l in locs)
@@ -209,7 +253,13 @@ def write_all(locs, bad, stamp):
         net = v[0] if (v[0] in known or size[v[0]] >= 5) else OTHER
         rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0)])
     rows.sort(key=lambda r: (r[8], r[2], r[1]))
-    json.dump({"updated": stamp, "regions": REGIONS, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    # 11ο πεδίο: δείκτης στη λίστα "dimoi" (-1 = άγνωστος)
+    dm = [dimos_of(r[3], r[4]) for r in rows]
+    names = sorted({n for n in dm if n})
+    idx = {n: i for i, n in enumerate(names)}
+    for r, n in zip(rows, dm):
+        r.append(idx.get(n, -1))
+    json.dump({"updated": stamp, "regions": REGIONS, "dimoi": names, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     print("chargers: list of %d locations for the app" % len(rows))
 
 
