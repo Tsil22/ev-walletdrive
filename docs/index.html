@@ -204,6 +204,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <h2>Απόψε</h2>
       <div id="t_tonight"></div>
     </div>
+    <div class="card" id="t_chCard" hidden>
+        <h2 id="t_chH"></h2>
+        <div class="list" id="t_chList"></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" onclick="chSeenNow()">Τα είδα</button><button type="button" class="btn ghost sm" onclick="goChg(true)">Όλες οι αλλαγές →</button></div>
+    </div>
     <div class="card" id="t_pvCard" hidden>
       <h2>Φόρτιση από τον ήλιο</h2>
       <div id="t_pv"></div>
@@ -221,13 +226,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <div class="stats" id="t_all" style="margin-top:4px"></div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Ειδοποιήσεις</h2><button class="btn sm" type="button" onclick="openRem()">+ Υπενθύμιση</button></div>
-    <div id="t_chCard" hidden style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)">
-      <div id="t_chH" style="font-weight:800;font-size:15px"></div>
-      <div class="list" id="t_chList"></div>
-      <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" onclick="chSeenNow()">Τα είδα</button><button type="button" class="btn ghost sm" onclick="goChg(true)">Όλες οι αλλαγές →</button></div>
-    </div>
-      <div style="font-weight:800;font-size:15px;margin-bottom:4px">Υπενθυμίσεις</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Υπενθυμίσεις</h2><button class="btn sm" type="button" onclick="openRem()">+ Νέα</button></div>
       <div class="list" id="rem_list"></div>
       <p class="note" id="rem_note" style="margin-bottom:0"></p>
     </div>
