@@ -2537,7 +2537,9 @@ function cheapest(kind){ // kind: ac | dc | hpc
 }
 function lastSession(){return S.sessions.slice().sort((x,y)=>(y.date+"|"+y.id).localeCompare(x.date+"|"+x.id))[0]||null}
 function curSoc(){
-  const ls=lastSession(), lt=ls?new Date(ls.date+"T20:00").getTime():0;
+  const ls=lastSession(); let lt=ls?new Date(ls.date+"T20:00").getTime():0;
+  // αν η φόρτιση γράφτηκε νωρίτερα την ίδια μέρα, μετράει η ώρα που γράφτηκε (αλλιώς η μπάρα δεν «πιάνει» μέχρι τις 20:00)
+  if(ls){const c=parseInt(String(ls.id).slice(0,8),36), d0=new Date(ls.date+"T00:00").getTime(); if(c>=d0&&c<lt) lt=c;}
   if(S.now.soc!=null&&(S.now.t||0)>=lt) return S.now.soc;
   if(ls&&ls.s2!=null) return ls.s2;
   return S.now.soc;
