@@ -1,0 +1,28 @@
+name: live charger status
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Build status.json
+        run: python3 -I scripts/live.py /tmp/status.json
+      - name: Publish to the live branch (one commit, replaced each time)
+        run: |
+          mkdir /tmp/live && cd /tmp/live
+          git init -q -b live
+          cp /tmp/status.json .
+          git add status.json
+          git -c user.name=ev-walletdrive-bot -c user.email=actions@users.noreply.github.com commit -q -m "live status"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live
