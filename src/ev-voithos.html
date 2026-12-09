@@ -292,7 +292,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <div class="f" id="c_netWrap" style="display:none"><label for="c_net">Δίκτυο</label><select id="c_net"></select></div>
       <div class="grid">
         <div class="f"><label for="c_kw">Ισχύς (kW)</label><select id="c_kw"></select></div>
-        <div class="f"><label for="c_price">Τιμή (€/kWh)</label><input type="number" step="0.01" id="c_price" inputmode="decimal"></div>
+        <div class="f"><label for="c_price">Τιμή (€/kWh)</label><input type="text" step="0.01" id="c_price" inputmode="decimal"></div>
       </div>
       <div class="stats" id="c_out"></div>
     </div>
@@ -311,7 +311,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
         <div class="f"><label for="a2_start">Ωράριο από</label><input type="time" id="a2_start" value="00:00"></div>
         <div class="f"><label for="a2_end">έως</label><input type="time" id="a2_end" value="07:00"></div>
       </div>
-      <div class="f"><label for="a2_price">Τιμή ρεύματος (€/kWh)</label><input type="number" step="0.001" id="a2_price" inputmode="decimal"></div>
+      <div class="f"><label for="a2_price">Τιμή ρεύματος (€/kWh)</label><input type="text" step="0.001" id="a2_price" inputmode="decimal"></div>
       <div class="stats" id="a2_out"></div>
       <div style="height:14px"></div>
       <table class="net" id="a2_tbl"></table>
@@ -322,7 +322,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <h2>Μηνιαίο κόστος <small>vs θερμικό</small></h2>
       <div class="grid">
         <div class="f"><label for="m_km">Χιλιόμετρα / μήνα</label><input type="number" id="m_km" inputmode="numeric"></div>
-        <div class="f"><label for="m_fuel">Καύσιμο (€/λίτρο)</label><input type="number" step="0.01" id="m_fuel" inputmode="decimal"></div>
+        <div class="f"><label for="m_fuel">Καύσιμο (€/λίτρο)</label><input type="text" step="0.01" id="m_fuel" inputmode="decimal"></div>
       </div>
       <label>Πού φορτίζεις (%)</label>
       <div class="grid3">
@@ -338,7 +338,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="card" data-ct="home" id="tf_card">
       <h2>Ποιο τιμολόγιο σε συμφέρει</h2>
       <div class="grid">
-        <div class="f"><label for="tf_ev">Φόρτιση στο σπίτι (kWh/μήνα)</label><input type="number" id="tf_ev" min="0" inputmode="decimal"></div>
+        <div class="f"><label for="tf_ev">Φόρτιση στο σπίτι (kWh/μήνα)</label><input type="text" id="tf_ev" min="0" inputmode="decimal"></div>
         <div class="f"><label for="tf_house">Σπίτι χωρίς το αυτοκίνητο (kWh/μήνα)</label><input type="number" id="tf_house" min="0" inputmode="numeric" placeholder="προαιρετικό"></div>
       </div>
       <div id="tf_out"></div>
@@ -546,7 +546,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
         <div class="f"><label for="h_end">έως</label><input type="time" id="h_end" value="07:00"></div>
         <div class="f"><label for="h_target">Στόχος %</label><input type="number" id="h_target" value="80" inputmode="numeric"></div>
       </div>
-      <div class="f"><label for="h_price">Τιμή νυχτερινού (€/kWh)</label><input type="number" step="0.01" id="h_price" inputmode="decimal"></div>
+      <div class="f"><label for="h_price">Τιμή νυχτερινού (€/kWh)</label><input type="text" step="0.01" id="h_price" inputmode="decimal"></div>
     </div>
     <div class="card">
       <div class="seg" id="h_tab"><button data-v="auto" class="on">Αυτοματισμοί</button><button data-v="card">Κάρτα dashboard</button></div>
@@ -563,9 +563,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <h2>Το αυτοκίνητό μου</h2>
       <div class="f"><label for="p_model">Μοντέλο</label><select id="p_model"></select></div>
       <div class="grid">
-        <div class="f"><label for="p_cap">Ωφέλιμη μπαταρία (kWh)</label><input type="number" step="0.1" id="p_cap" inputmode="decimal"></div>
-        <div class="f"><label for="p_cons">Κατανάλωση (kWh/100km)</label><input type="number" step="0.1" id="p_cons" inputmode="decimal"></div>
-        <div class="f"><label for="p_obc">Μέγ. ισχύς AC αυτοκινήτου (kW)</label><input type="number" step="0.1" id="p_obc" inputmode="decimal"></div>
+        <div class="f"><label for="p_cap">Ωφέλιμη μπαταρία (kWh)</label><input type="text" step="0.1" id="p_cap" inputmode="decimal"></div>
+        <div class="f"><label for="p_cons">Κατανάλωση (kWh/100km)</label><input type="text" step="0.1" id="p_cons" inputmode="decimal"></div>
+        <div class="f"><label for="p_obc">Μέγ. ισχύς AC αυτοκινήτου (kW)</label><input type="text" step="0.1" id="p_obc" inputmode="decimal"></div>
         <div class="f"><label for="p_dcmax">Μέγ. ισχύς DC (kW)</label><input type="number" step="1" id="p_dcmax" inputmode="numeric"></div>
       </div>
       <p class="note">Οι τιμές των μοντέλων είναι ενδεικτικές (ωφέλιμη μπαταρία, μέση κατανάλωση, μέγιστη ισχύς AC και DC). Βάλε τη μέση κατανάλωση που δείχνει το δικό σου αυτοκίνητο για καλύτερη ακρίβεια. Η μέγιστη ισχύς AC (ενσωματωμένος φορτιστής) γράφεται στο εγχειρίδιο ή στην τεχνική κάρτα.</p>
@@ -577,28 +577,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       </div>
       <h3 style="margin:14px 0 4px;font-size:15px">Κατανάλωση από το αυτοκίνητο</h3>
       <p class="note" style="margin-top:0">Γράψε τη μέση κατανάλωση που δείχνει ο υπολογιστής του αυτοκινήτου. Αν τη γράψεις, η εφαρμογή χρησιμοποιεί αυτή σε όλους τους υπολογισμούς αντί για τη δική της εκτίμηση. Άφησέ το κενό για αυτόματο υπολογισμό από τις φορτίσεις.</p>
-      <div class="f"><label for="p_carCons">Μέση κατανάλωση αυτοκινήτου (kWh/100km)</label><input type="number" step="0.1" id="p_carCons" min="0" inputmode="decimal" placeholder="π.χ. 14.7"></div>
+      <div class="f"><label for="p_carCons">Μέση κατανάλωση αυτοκινήτου (kWh/100km)</label><input type="text" step="0.1" id="p_carCons" min="0" inputmode="decimal" placeholder="π.χ. 14.7"></div>
     </div>
     <div class="card">
       <h2>Τιμές ενέργειας</h2>
       <div class="f"><label for="p_tariff">Τιμολόγιο ρεύματος σπιτιού</label><select id="p_tariff"></select></div>
       <div class="grid" id="p_twoWrap" hidden>
-        <div class="f"><label for="p_low">Μειωμένη ζώνη (€/kWh)</label><input type="number" step="0.001" id="p_low" inputmode="decimal"></div>
-        <div class="f"><label for="p_high">Κανονική ζώνη (€/kWh)</label><input type="number" step="0.001" id="p_high" inputmode="decimal"></div>
+        <div class="f"><label for="p_low">Μειωμένη ζώνη (€/kWh)</label><input type="text" step="0.001" id="p_low" inputmode="decimal"></div>
+        <div class="f"><label for="p_high">Κανονική ζώνη (€/kWh)</label><input type="text" step="0.001" id="p_high" inputmode="decimal"></div>
       </div>
       <p class="note" id="p_tariffNote" style="margin-top:0"></p>
       <label class="chk"><input type="checkbox" id="p_auto"> Αυτόματη ενημέρωση με τις τρέχουσες τιμές</label>
       <div class="grid">
-        <div class="f"><label for="p_home">Σπίτι (€/kWh)</label><input type="number" step="0.01" id="p_home" inputmode="decimal"></div>
-        <div class="f"><label for="p_ac">Δημόσιο AC (€/kWh)</label><input type="number" step="0.01" id="p_ac" inputmode="decimal"></div>
-        <div class="f"><label for="p_dc">Ταχυφόρτιση DC (€/kWh)</label><input type="number" step="0.01" id="p_dc" inputmode="decimal"></div>
+        <div class="f"><label for="p_home">Σπίτι (€/kWh)</label><input type="text" step="0.01" id="p_home" inputmode="decimal"></div>
+        <div class="f"><label for="p_ac">Δημόσιο AC (€/kWh)</label><input type="text" step="0.01" id="p_ac" inputmode="decimal"></div>
+        <div class="f"><label for="p_dc">Ταχυφόρτιση DC (€/kWh)</label><input type="text" step="0.01" id="p_dc" inputmode="decimal"></div>
         <div class="f"><label for="p_loss">Απώλειες AC φόρτισης (%)</label><input type="number" id="p_loss" inputmode="numeric"></div>
       </div>
       <h2 style="margin-top:6px">Σύγκριση με θερμικό αυτοκίνητο</h2>
       <div class="grid">
         <div class="f"><label for="p_ft">Καύσιμο σύγκρισης</label><select id="p_ft"><option value="petrol">Βενζίνη</option><option value="diesel">Diesel</option></select></div>
-        <div class="f"><label for="p_fuel">Καύσιμο (€/λίτρο)</label><input type="number" step="0.01" id="p_fuel" inputmode="decimal"></div>
-        <div class="f"><label for="p_ice">Κατανάλωση (l/100km)</label><input type="number" step="0.1" id="p_ice" inputmode="decimal"></div>
+        <div class="f"><label for="p_fuel">Καύσιμο (€/λίτρο)</label><input type="text" step="0.01" id="p_fuel" inputmode="decimal"></div>
+        <div class="f"><label for="p_ice">Κατανάλωση (l/100km)</label><input type="text" step="0.1" id="p_ice" inputmode="decimal"></div>
       </div>
       <p class="note">Οι προεπιλεγμένες τιμές είναι ενδεικτικές. Βάλε αυτές του τιμολογίου σου και των δικτύων που χρησιμοποιείς.</p>
     </div>
@@ -607,8 +607,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <label class="chk"><input type="checkbox" id="p_pv"> Έχω φωτοβολταϊκά στο σπίτι</label>
       <div id="p_pvWrap" hidden>
         <div class="grid">
-          <div class="f"><label for="p_kwp">Ισχύς πάνελ (kWp)</label><input type="number" step="0.1" id="p_kwp" min="0" inputmode="decimal" placeholder="π.χ. 5"></div>
-          <div class="f"><label for="p_pvp">Αξία ηλιακής kWh (€/kWh)</label><input type="number" step="0.001" id="p_pvp" min="0" inputmode="decimal" placeholder="π.χ. 0"></div>
+          <div class="f"><label for="p_kwp">Ισχύς πάνελ (kWp)</label><input type="text" step="0.1" id="p_kwp" min="0" inputmode="decimal" placeholder="π.χ. 5"></div>
+          <div class="f"><label for="p_pvp">Αξία ηλιακής kWh (€/kWh)</label><input type="text" step="0.001" id="p_pvp" min="0" inputmode="decimal" placeholder="π.χ. 0"></div>
         </div>
         <p class="note" style="margin:0">Η ισχύς των πάνελ γράφεται στη σύμβαση ή στην εφαρμογή του inverter. Αξία ηλιακής kWh είναι πόσο σου κοστίζει μια kWh από τα πάνελ όταν πάει στο αυτοκίνητο: με αυτοκατανάλωση ή net metering βάλε 0, ενώ αν πουλάς την περίσσεια στο δίκτυο βάλε την τιμή πώλησης, γιατί αυτή χάνεις.</p>
       </div>
@@ -651,10 +651,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="seg" id="a_type"><button type="button" data-v="home" class="on">Σπίτι</button><button type="button" data-v="ac">Δημόσιο AC</button><button type="button" data-v="dc">DC</button></div>
     <div class="grid">
       <div class="f"><label for="a_date">Ημερομηνία</label><input type="date" id="a_date" required></div>
-      <div class="f"><label for="a_kwh">Ενέργεια (kWh)</label><input type="number" step="0.01" id="a_kwh" required inputmode="decimal"></div>
+      <div class="f"><label for="a_kwh">Ενέργεια (kWh)</label><input type="text" step="0.01" id="a_kwh" required inputmode="decimal"></div>
       <div class="f" id="a_pvF" hidden style="grid-column:1/-1"><label for="a_pv">☀️ Από τα φωτοβολταϊκά (%)</label><input type="number" id="a_pv" min="0" max="100" inputmode="numeric" placeholder="π.χ. 100"><p class="note" style="margin:4px 0 0">Η τιμή βγαίνει μόνη της από την τιμή του δικτύου και την αξία της ηλιακής kWh.</p></div>
-      <div class="f"><label for="a_price">Τιμή (€/kWh)</label><input type="number" step="0.001" id="a_price" inputmode="decimal"></div>
-      <div class="f"><label for="a_total">ή Σύνολο (€)</label><input type="number" step="0.01" id="a_total" inputmode="decimal"></div>
+      <div class="f"><label for="a_price">Τιμή (€/kWh)</label><input type="text" step="0.001" id="a_price" inputmode="decimal"></div>
+      <div class="f"><label for="a_total">ή Σύνολο (€)</label><input type="text" step="0.01" id="a_total" inputmode="decimal"></div>
       <div class="f"><label for="a_s1">Μπαταρία στην αρχή %</label><input type="number" id="a_s1" min="0" max="100" inputmode="numeric" placeholder="προαιρετικό"></div>
       <div class="f"><label for="a_s2">Μπαταρία στο τέλος %</label><input type="number" id="a_s2" min="0" max="100" inputmode="numeric" placeholder="προαιρετικό"></div>
       <div class="f"><label for="a_odo">Συνολικά χλμ αυτοκινήτου</label><input type="text" id="a_odo" inputmode="numeric" autocomplete="off" placeholder="π.χ. 12450"></div>
@@ -673,7 +673,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="f"><label for="x_cat">Κατηγορία</label><select id="x_cat"></select></div>
     <div class="grid">
       <div class="f"><label for="x_date">Ημερομηνία</label><input type="date" id="x_date" required></div>
-      <div class="f"><label for="x_amt">Ποσό (€)</label><input type="number" step="0.01" min="0" id="x_amt" required inputmode="decimal"></div>
+      <div class="f"><label for="x_amt">Ποσό (€)</label><input type="text" step="0.01" min="0" id="x_amt" required inputmode="decimal"></div>
       <div class="f"><label for="x_odo">Συνολικά χλμ αυτοκινήτου</label><input type="text" id="x_odo" inputmode="numeric" autocomplete="off" placeholder="προαιρετικό"></div>
       <div class="f"><label for="x_note2">Σημείωση</label><input id="x_note2" maxlength="60" placeholder="προαιρετικό"></div>
     </div>
@@ -1332,6 +1332,9 @@ let LANG="el", LOCALE="el-GR";
 const WJ="\u2060", wj=s=>WJ+s+WJ;
 const GREEK=/[Ͱ-Ͽἀ-῿]/;
 const NUMRE=/⁠[^⁠]*⁠|[-+−]?\d[\d.,:]*/g;
+// Κόμμα ή τελεία στα δεκαδικά: τα πεδία είναι text+inputmode=decimal (το type=number σε πολλά κινητά δεν δέχεται κόμμα)
+document.addEventListener("input",e=>{const t=e.target; if(!(t instanceof HTMLInputElement)||t.inputMode!=="decimal"||t.type!=="text") return;
+  const v=t.value, w=v.replace(/,/g,".").replace(/[^0-9.\-]/g,""); if(v!==w){const c=t.selectionStart-(v.length-w.length); t.value=w; try{t.setSelectionRange(c,c)}catch(x){}}},true);
 function trText(src){
   if(LANG==="el"||!GREEK.test(src)) return src;
   const D=I18N[LANG]; if(!D) return src;
