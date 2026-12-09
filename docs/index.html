@@ -218,6 +218,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <div class="stats" id="t_month"></div>
       <div id="t_bud" style="margin-top:12px"></div>
       <div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:nowrap"><label for="t_budIn" style="font-size:13px;font-weight:700;color:var(--mute);flex:1">Μηνιαίο όριο για φόρτιση (€)</label><input type="text" inputmode="decimal" id="t_budIn" placeholder="π.χ. 60" style="width:96px;flex:none" autocomplete="off"></div>
+      <div class="stats" id="t_all" style="margin-top:4px"></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Ειδοποιήσεις</h2><button class="btn sm" type="button" onclick="openRem()">+ Υπενθύμιση</button></div>
@@ -2654,7 +2655,7 @@ function renderHome(){
   const L=LOGX;
   $("t_month").innerHTML=stat("Ξόδεψες",eur(L.mc),"good")+stat("Χιλιόμετρα",nf(L.mKm,0)+" <small>km</small>")+
     stat("Ανά 100 km",L.mKm>0?eur((L.mDrv>0&&L.cpk>0?L.cpk:L.mc/L.mKm)*100):"—")+stat(L.mS>=0?"Γλίτωσες vs θερμικό":"Επιπλέον vs θερμικό",eur(Math.abs(L.mS)),L.mS>=0?"good":"warnc")+
-    (L.allN?stat("Όλες οι φορτίσεις",eur(L.allC)+`<div style="font-size:12px;color:var(--mute);font-weight:600;margin-top:2px">${L.allN===1?"1 φόρτιση":L.allN+" φορτίσεις"}</div>`)+stat("Ενέργεια συνολικά",nf(L.allK,0)+" <small>kWh</small>"):"");
+    ""; $("t_all").innerHTML=(L.allN?`<div style="grid-column:1/-1;font-weight:800;font-size:15px;margin:14px 0 -2px">Από την αρχή</div>`+stat("Όλες οι φορτίσεις",eur(L.allC)+`<div style="font-size:12px;color:var(--mute);font-weight:600;margin-top:2px">${L.allN===1?"1 φόρτιση":L.allN+" φορτίσεις"}</div>`)+stat("Ενέργεια",nf(L.allK,0)+" <small>kWh</small>"):"");
   renderBud(); budCheck();
   // Δίκτυα
   const c=[["AC","ac"],["DC","dc"],["HPC ≥150 kW","hpc"]].map(([l,k])=>[l,cheapest(k)]);
