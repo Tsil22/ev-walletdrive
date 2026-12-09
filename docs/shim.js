@@ -57,5 +57,12 @@
   window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="downloads"?downloads:n==="notify"?notify:null)}};
   // εφαρμογή ιστού: δουλεύει και χωρίς σύνδεση
   if("serviceWorker" in navigator&&location.protocol==="https:"&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))
-    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+    window.addEventListener("load",function(){
+      var had=!!navigator.serviceWorker.controller, done=false;
+      // νέα έκδοση: μόλις αναλάβει ο νέος service worker, ξαναφόρτωσε μία φορά για να φανεί αμέσως
+      navigator.serviceWorker.addEventListener("controllerchange",function(){ if(had&&!done){done=true;location.reload();} });
+      navigator.serviceWorker.register("sw.js").then(function(r){
+        document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") r.update().catch(function(){}); });
+      }).catch(function(){});
+    });
 })();
