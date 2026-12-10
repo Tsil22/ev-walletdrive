@@ -255,11 +255,29 @@ def write_all(locs, bad, stamp):
     rows.sort(key=lambda r: (r[8], r[2], r[1]))
     # 11ο πεδίο: δείκτης στη λίστα "dimoi" (-1 = άγνωστος)
     dm = [dimos_of(r[3], r[4]) for r in rows]
-    names = sorted({n for n in dm if n})
+    # όλοι οι δήμοι (και όσοι δεν έχουν φορτιστή), με Περιφέρεια και κέντρο: "dc" = [[Περιφέρεια, lat, lon]]
+    cen = {}
+    for n, p, x0, x1, y0, y1 in _dimoi():
+        a = (x1 - x0) * (y1 - y0)
+        if n not in cen or a > cen[n][0]:
+            cen[n] = (a, round(sum(c[1] for c in p[0]) / len(p[0]), 4), round(sum(c[0] for c in p[0]) / len(p[0]), 4))
+    names = sorted(cen) or sorted({n for n in dm if n})
     idx = {n: i for i, n in enumerate(names)}
     for r, n in zip(rows, dm):
         r.append(idx.get(n, -1))
-    json.dump({"updated": stamp, "regions": REGIONS, "dimoi": names, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    dcs = []
+    for n in names:
+        if n not in cen:
+            dcs.append([-1, None, None]); continue
+        la, lo = cen[n][1], cen[n][2]
+        reg = collections.Counter(r[8] for r in rows if r[10] == idx[n])
+        if reg:
+            rg = reg.most_common(1)[0][0]
+        else:
+            near = min(rows, key=lambda r: (r[3] - la) ** 2 + ((r[4] - lo) * 0.8) ** 2) if rows else None
+            rg = near[8] if near else -1
+        dcs.append([rg, la, lo])
+    json.dump({"updated": stamp, "regions": REGIONS, "dimoi": names, "dc": dcs, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     print("chargers: list of %d locations for the app" % len(rows))
 
 
