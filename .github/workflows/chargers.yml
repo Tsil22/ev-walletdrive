@@ -1,0 +1,27 @@
+name: daily chargers
+# Κάθε πρωί: νέοι/κλειστοί φορτιστές, τιμές χωρίς λογαριασμό και λίστα ανά περιοχή/δήμο από το Μητρώο ΜΥΦΑΗ.
+# Το στατικό αρχείο του Μητρώου ανανεώνεται ~04:40 ώρα Ελλάδας· τρέχουμε 06:10 (04:10 UTC).
+on:
+  schedule:
+    - cron: "10 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: chargers
+  cancel-in-progress: false
+jobs:
+  chargers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run chargers.py
+        run: python3 scripts/chargers.py
+      - name: Commit and push (only the charger files)
+        run: |
+          git add data/chargers-snapshot.json docs/market/chargers.json docs/market/chargers_all.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="EV WalletDrive bot" -c user.email=Tsil22@users.noreply.github.com commit -q -m "Chargers $(date -u +%F) (GitHub Action)"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done
+          exit 1
