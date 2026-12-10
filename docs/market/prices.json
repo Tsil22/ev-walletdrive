@@ -2,17 +2,17 @@
   "defaults": {
     "ac": 0.4,
     "dc": 0.52,
-    "diesel": 1.917,
-    "fuel": 1.88,
+    "diesel": 1.909,
+    "fuel": 1.881,
     "home": 0.169
   },
   "diesel": {
-    "date": "2026-12-05",
-    "price": 1.917
+    "date": "2026-12-07",
+    "price": 1.909
   },
   "fuel": {
-    "date": "2026-12-05",
-    "price": 1.88
+    "date": "2026-12-07",
+    "price": 1.881
   },
   "home": [
     {
@@ -206,12 +206,12 @@
       "url": "https://www.odigostoupoliti.eu/dei-times-revmatos-dekemvriou-2026-gia-prasino-kitrino-mple/"
     },
     {
-      "title": "insider.gr (καύσιμα 5/12)",
-      "url": "https://www.insider.gr/oikonomia/435526/kaysima-parathyro-gia-fthinotera-gemismata-prin-apo-ta-hristoygenna-kai-i"
-    },
-    {
       "title": "selectra.gr (πάροχοι Νοέ. 2026)",
       "url": "https://selectra.gr/energeia/timologia-reymatos"
+    },
+    {
+      "title": "energeiakos.gr (καύσιμα 7/12)",
+      "url": "https://energeiakos.gr/fuels"
     }
   ],
   "tariffs": [
@@ -298,5 +298,5 @@
       "price": 0.145
     }
   ],
-  "updated": "2026-12-08"
+  "updated": "2026-12-09"
 }
