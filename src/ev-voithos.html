@@ -2580,8 +2580,8 @@ function clFill(){ const D=CL.data; if(!D) return; const f=clF();
   $("cl_net").innerHTML=`<option value="">${esc(T("Όλα"))}</option>`+nets.map(n=>`<option${n===f.net?" selected":""}>${esc(n)}</option>`).join(""); }
 function clSt(r){ const age=clLiveAge(), L=age!=null&&CL.live.s[r[3]+","+r[4]];
   if(L&&L[3]>0){ const [fr,bu,ba,to]=L; if(fr>0) return {c:"good",i:"🟢",t:fr===to?(to===1?"Ελεύθερος τώρα":"Όλα ελεύθερα τώρα"):fr+" από "+to+" ελεύθερα τώρα",free:fr};
-    if(ba>=to) return {c:"warnc",i:"🔴",t:"Εκτός λειτουργίας",free:0};
-    if(bu>0) return {c:"warnc",i:"🟠",t:"Σε χρήση τώρα",free:0}; return {c:"",i:"⚪",t:"Άγνωστη κατάσταση",free:-1}; }
+    if(ba>=to) return {c:"",i:"⚫",t:"Εκτός λειτουργίας",free:0};
+    if(bu>0) return {c:"bad",i:"🔴",t:"Σε χρήση τώρα",free:0}; return {c:"",i:"⚪",t:"Άγνωστη κατάσταση",free:-1}; }
   if(r[9]>=r[5]) return {c:"warnc",i:"⚠️",t:"Εκτός λειτουργίας σήμερα το πρωί",free:0};
   return null; }
 function renderCl(){ const box=$("cl_list"); if(!box) return; const D=CL.data, f=clF();
