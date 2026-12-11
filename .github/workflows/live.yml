@@ -26,3 +26,8 @@ jobs:
           git add status.json
           git -c user.name=ev-walletdrive-bot -c user.email=actions@users.noreply.github.com commit -q -m "live status"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live
+      - name: Healthchecks.io ping
+        if: success()
+        env:
+          HC: ${{ secrets.HC_PING_KEY }}
+        run: '[ -z "$HC" ] || curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/$HC/live?create=1" || true'

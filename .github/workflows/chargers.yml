@@ -25,3 +25,8 @@ jobs:
           git -c user.name="EV WalletDrive bot" -c user.email=Tsil22@users.noreply.github.com commit -q -m "Chargers $(date -u +%F) (GitHub Action)"
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done
           exit 1
+      - name: Healthchecks.io ping (an δεν έρθει μέσα σε 1 μέρα + 1 ώρα, στέλνει ειδοποίηση)
+        if: success()
+        env:
+          HC: ${{ secrets.HC_PING_KEY }}
+        run: '[ -z "$HC" ] || curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/$HC/chargers?create=1" || true'

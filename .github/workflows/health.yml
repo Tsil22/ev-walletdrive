@@ -1,0 +1,24 @@
+name: health pings
+# Οι καθημερινές εργασίες του Claude (τιμές, καιρός) σπρώχνουν commit στο main.
+# Όταν φτάσει το commit, στέλνουμε «είμαι εντάξει» στο Healthchecks.io· αν δεν φτάσει, εκείνο στέλνει ειδοποίηση.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/market/weather.json", "docs/market/prices*.json"]
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        env:
+          HC: ${{ secrets.HC_PING_KEY }}
+          MSG: ${{ github.event.head_commit.message }}
+          FILES: ${{ join(github.event.head_commit.modified, ' ') }}
+        run: |
+          [ -n "$HC" ] || { echo "no HC_PING_KEY"; exit 0; }
+          p(){ curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/$HC/$1?create=1" || true; }
+          case "$FILES" in *docs/market/weather.json*) p weather;; esac
+          case "$MSG" in "Daily prices"*) p prices-task;; esac
