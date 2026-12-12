@@ -4,6 +4,8 @@ name: daily chargers
 on:
   schedule:
     - cron: "10 4 * * *"
+    - cron: "40 5 * * *"   # εφεδρικό: το GitHub συχνά καθυστερεί ή χάνει το πρώτο
+    - cron: "10 8 * * *"   # εφεδρικό
   workflow_dispatch:
 permissions:
   contents: write
