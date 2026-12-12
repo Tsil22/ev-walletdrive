@@ -231,7 +231,7 @@ def dimos_of(lat, lon):
 
 
 def write_all(locs, bad, stamp):
-    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος]"""
+    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος, κλειδί σταθμού]"""
     known = set(BY_OP.values()) | set(BY_PARTY.values())
     rows = []
     size = collections.Counter(net_of(l) for l in locs)
@@ -251,8 +251,11 @@ def write_all(locs, bad, stamp):
                 else:
                     mask |= 1
         net = v[0] if (v[0] in known or size[v[0]] >= 5) else OTHER
-        rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0)])
+        # ο κωδικός «party/location_id» μένει προσωρινά στο τέλος, για να γίνει 12ο πεδίο μετά τον δήμο
+        rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0),
+                     "%s/%s" % (l.get("party_id") or "", l["id"])])
     rows.sort(key=lambda r: (r[8], r[2], r[1]))
+    keys = [r.pop() for r in rows]
     # 11ο πεδίο: δείκτης στη λίστα "dimoi" (-1 = άγνωστος)
     dm = [dimos_of(r[3], r[4]) for r in rows]
     # όλοι οι δήμοι (και όσοι δεν έχουν φορτιστή), με Περιφέρεια και κέντρο: "dc" = [[Περιφέρεια, lat, lon]]
@@ -263,8 +266,10 @@ def write_all(locs, bad, stamp):
             cen[n] = (a, round(sum(c[1] for c in p[0]) / len(p[0]), 4), round(sum(c[0] for c in p[0]) / len(p[0]), 4))
     names = sorted(cen) or sorted({n for n in dm if n})
     idx = {n: i for i, n in enumerate(names)}
-    for r, n in zip(rows, dm):
+    # 12ο πεδίο: κλειδί σταθμού «party/location_id», ίδιο με το «k» του ev-data.tsitas.gr (ζωντανή κατάσταση)
+    for r, n, k in zip(rows, dm, keys):
         r.append(idx.get(n, -1))
+        r.append(k)
     dcs = []
     for n in names:
         if n not in cen:
