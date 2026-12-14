@@ -10,11 +10,19 @@
 Την πρώτη φορά γράφει μόνο το στιγμιότυπο, οπότε αλλαγές φαίνονται από την επόμενη μέρα.
 """
 import io, json, math, os, sys, zipfile, datetime, urllib.request, collections
+from zoneinfo import ZoneInfo
 
 URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.static.data.latest.json.zip"
 # δυναμικό αρχείο (κάθε 10 λεπτά): κατάσταση κάθε σημείου και τιμή χωρίς λογαριασμό (OCPI tariffs)
 DYN_URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.dynamic.data.latest.json.zip"
 BAD = {"OUTOFORDER", "INOPERATIVE"}
+TZ = ZoneInfo("Europe/Athens")
+# δίκτυα με δωρεάν φόρτιση (δεν δηλώνουν τιμή στο Μητρώο): m = λεπτά ανά φόρτιση, chk = πότε ελέγξαμε τους όρους, u = πηγή.
+# Οι όροι αλλάζουν χωρίς ανακοίνωση: αν αλλάξουν, αλλάζει μόνο εδώ (η εφαρμογή τα διαβάζει από το chargers.json).
+FREE = {
+    "Lidl": {"m": 20, "chk": "2026-12-14", "store": 1,
+             "u": "https://www.caranddriver.gr/xristika/arthro/lidl_ti_allakse_sti_fortisi_ton_ilektrikon_aytokiniton-7849181/"},
+}
 SNAP = "data/chargers-snapshot.json"
 OUT = "docs/market/chargers.json"
 KEEP_DAYS = 90
@@ -68,6 +76,46 @@ def load_zip(path, url=URL):
     data = json.loads(z.read(info).decode("utf-8-sig"))
     stamp = "%04d-%02d-%02d" % info.date_time[:3]
     return data["Locations"], stamp
+
+
+def hours_of(loc):
+    """Ωράριο από το Μητρώο, όταν δεν είναι 24ωρο: "0700-2100|…" για Δευ…Κυρ (κενό = κλειστό). None = 24ωρο ή άγνωστο."""
+    o = loc.get("opening_times") or {}
+    rh = o.get("regular_hours") or []
+    if o.get("twentyfourseven") or not rh:
+        return None
+    days = [[] for _ in range(7)]
+    for h in rh:
+        try:
+            w, a, b = int(h["weekday"]), h["period_begin"].replace(":", ""), h["period_end"].replace(":", "")
+        except Exception:
+            continue
+        if 1 <= w <= 7 and len(a) == 4 and len(b) == 4 and a.isdigit() and b.isdigit():
+            days[w - 1].append(a + "-" + b)
+    if not any(days):
+        return None
+    return "|".join(",".join(sorted(set(d))) for d in days)
+
+
+def open_at(hrs, dt):
+    """Είναι ανοιχτό τη στιγμή dt (τοπική ώρα); Χωρίς ωράριο = ναι."""
+    if not hrs:
+        return True
+    parts = hrs.split("|")
+    hm = dt.strftime("%H%M")
+    for p in parts[dt.weekday()].split(","):
+        if not p:
+            continue
+        a, b = p.split("-")
+        if (a <= hm < b) if a < b else (hm >= a or hm < b or a == b):
+            return True
+    # βάρδια που περνά τα μεσάνυχτα από την προηγούμενη μέρα
+    for p in parts[(dt.weekday() - 1) % 7].split(","):
+        if p:
+            a, b = p.split("-")
+            if b < a and hm < b:
+                return True
+    return False
 
 
 def compact(loc):
@@ -126,18 +174,21 @@ def dyn_info(locs, path=None):
     sl = {l["id"]: l for l in locs if l.get("id")}
     prices = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     bad = collections.Counter()
+    now = datetime.datetime.now(TZ)
     for l in dl:
         st = sl.get(l.get("id"))
         if not st:
             continue
         net = net_of(st)
+        # εκτός ωραρίου (π.χ. κλειστό κατάστημα Lidl) ο φορτιστής δηλώνεται INOPERATIVE: δεν είναι βλάβη
+        shut = not open_at(hours_of(st), now)
         kind = {}
         for e in st.get("evses") or []:
             for c in e.get("connectors") or []:
                 kw = (c.get("max_electric_power") or 0) / 1000
                 kind[(e.get("uid"), c.get("id"))] = "ac" if c.get("power_type") != "DC" else ("hpc" if kw >= 150 else "dc")
         for e in l.get("evses") or []:
-            if e.get("status") in BAD:
+            if e.get("status") in BAD and not shut:
                 bad[l["id"]] += 1
             for c in e.get("connectors") or []:
                 k = kind.get((e.get("uid"), c.get("id")))
@@ -168,9 +219,10 @@ def dyn_info(locs, path=None):
     return {"d": dstamp, "n": reg}, bad
 
 
-def dcl_of(new, bad):
-    """ταχυφορτιστές (DC) με συντεταγμένες: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, χαλασμένα σημεία]"""
-    return sorted([[v[0], "" if v[0] == OTHER else v[1]] + v[2:7] + [bad.get(k, 0)] for k, v in new.items() if v[7] and v[3] is not None],
+def dcl_of(new, bad, hrs=None):
+    """ταχυφορτιστές (DC) με συντεταγμένες: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, χαλασμένα σημεία, ωράριο ή ""]"""
+    hrs = hrs or {}
+    return sorted([[v[0], "" if v[0] == OTHER else v[1]] + v[2:7] + [bad.get(k, 0), hrs.get(k) or ""] for k, v in new.items() if v[7] and v[3] is not None],
                   key=lambda v: (v[3], v[4]))
 
 
@@ -231,7 +283,8 @@ def dimos_of(lat, lon):
 
 
 def write_all(locs, bad, stamp):
-    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος, κλειδί σταθμού]"""
+    """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος, κλειδί σταθμού, ωράριο]
+    ωράριο = δείκτης στη λίστα "h" (-1 = 24ωρο ή άγνωστο)"""
     known = set(BY_OP.values()) | set(BY_PARTY.values())
     rows = []
     size = collections.Counter(net_of(l) for l in locs)
@@ -253,9 +306,12 @@ def write_all(locs, bad, stamp):
         net = v[0] if (v[0] in known or size[v[0]] >= 5) else OTHER
         # ο κωδικός «party/location_id» μένει προσωρινά στο τέλος, για να γίνει 12ο πεδίο μετά τον δήμο
         rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0),
-                     "%s/%s" % (l.get("party_id") or "", l["id"])])
+                     hours_of(l), "%s/%s" % (l.get("party_id") or "", l["id"])])
     rows.sort(key=lambda r: (r[8], r[2], r[1]))
     keys = [r.pop() for r in rows]
+    hl = [r.pop() for r in rows]
+    htab = sorted({h for h in hl if h})
+    hidx = {h: i for i, h in enumerate(htab)}
     # 11ο πεδίο: δείκτης στη λίστα "dimoi" (-1 = άγνωστος)
     dm = [dimos_of(r[3], r[4]) for r in rows]
     # όλοι οι δήμοι (και όσοι δεν έχουν φορτιστή), με Περιφέρεια και κέντρο: "dc" = [[Περιφέρεια, lat, lon]]
@@ -267,9 +323,10 @@ def write_all(locs, bad, stamp):
     names = sorted(cen) or sorted({n for n in dm if n})
     idx = {n: i for i, n in enumerate(names)}
     # 12ο πεδίο: κλειδί σταθμού «party/location_id», ίδιο με το «k» του ev-data.tsitas.gr (ζωντανή κατάσταση)
-    for r, n, k in zip(rows, dm, keys):
+    for r, n, k, h in zip(rows, dm, keys, hl):
         r.append(idx.get(n, -1))
         r.append(k)
+        r.append(hidx.get(h, -1))
     dcs = []
     for n in names:
         if n not in cen:
@@ -282,7 +339,7 @@ def write_all(locs, bad, stamp):
             near = min(rows, key=lambda r: (r[3] - la) ** 2 + ((r[4] - lo) * 0.8) ** 2) if rows else None
             rg = near[8] if near else -1
         dcs.append([rg, la, lo])
-    json.dump({"updated": stamp, "regions": REGIONS, "dimoi": names, "dc": dcs, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"updated": stamp, "regions": REGIONS, "dimoi": names, "dc": dcs, "h": htab, "l": rows}, open(ALL_OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     print("chargers: list of %d locations for the app" % len(rows))
 
 
@@ -295,11 +352,12 @@ def add_dyn(path_dyn=None):
     locs, stamp = load_zip(None)
     reg, bad = dyn_info(locs, path_dyn)
     write_all(locs, bad, stamp)
+    doc["free"] = FREE
     if reg:
         doc["reg"] = reg
-        doc["dcl"] = dcl_of(snap["locs"], bad)
-        json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+        doc["dcl"] = dcl_of(snap["locs"], bad, {l["id"]: hours_of(l) for l in locs if l.get("id")})
         print("chargers: visitor prices for %d networks, %d locations with broken points" % (len(reg["n"]), len(bad)))
+    json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 
 
 def main():
@@ -374,12 +432,13 @@ def main():
            "url": "https://electrokinisi.yme.gov.gr/public/ChargingPoints/",
            "total": {"loc": len(new), "pts": sum(v[5] for v in new.values())}, "nets": nets, "ch": allch,
            # ταχυφορτιστές για τις προτάσεις στάσεων στο Ταξίδι (δες dcl_of)
-           "dcl": dcl_of(new, {})}
+           "dcl": dcl_of(new, {}, {l["id"]: hours_of(l) for l in locs if l.get("id")}),
+           "free": FREE}
     reg, bad = dyn_info(locs)
     write_all(locs, bad, stamp)
     if reg:
         doc["reg"] = reg  # τιμές επισκεπτών ανά δίκτυο από το Μητρώο {d, n:{δίκτυο:[AC,DC,HPC]}}
-        doc["dcl"] = dcl_of(new, bad)
+        doc["dcl"] = dcl_of(new, bad, {l["id"]: hours_of(l) for l in locs if l.get("id")})
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(doc, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     write_snapshot({"date": stamp, "since": since, "locs": new})
