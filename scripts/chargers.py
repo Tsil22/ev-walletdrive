@@ -9,7 +9,7 @@
   - data/chargers-snapshot.json : το νέο στιγμιότυπο (μία γραμμή ανά τοποθεσία)
 Την πρώτη φορά γράφει μόνο το στιγμιότυπο, οπότε αλλαγές φαίνονται από την επόμενη μέρα.
 """
-import io, json, math, os, sys, zipfile, datetime, urllib.request, collections
+import io, json, math, os, re, sys, zipfile, datetime, urllib.request, collections
 from zoneinfo import ZoneInfo
 
 URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.static.data.latest.json.zip"
@@ -136,6 +136,9 @@ def compact(loc):
         lat = lon = None
     name = " ".join(str(loc.get("name") or loc.get("address") or "").split())[:60]
     city = " ".join(str(loc.get("city") or "").split())[:30]
+    # όνομα που είναι μόνο κωδικός (π.χ. «LGR0842EVCP01») → «Δίκτυο Πόλη»
+    if re.fullmatch(r"[A-Z0-9_.-]{6,}", name) and re.search(r"\d", name):
+        name = ("%s %s" % (net_of(loc), city)).strip()[:60]
     return [net_of(loc), name, city, lat, lon, pts, round(kw), dc]
 
 
