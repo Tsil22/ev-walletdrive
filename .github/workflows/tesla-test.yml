@@ -1,0 +1,17 @@
+name: tesla test (temporary)
+on:
+  push:
+    branches: [claude/project-thread-tn0vqw]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd scripts && python3 -c "
+          import json, chargers as c
+          r = c.fetch_tesla()
+          print('count', None if r is None else len(r))
+          for x in r or []: print(json.dumps(x, ensure_ascii=False))
+          "
