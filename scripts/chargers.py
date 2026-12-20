@@ -9,7 +9,7 @@
   - data/chargers-snapshot.json : το νέο στιγμιότυπο (μία γραμμή ανά τοποθεσία)
 Την πρώτη φορά γράφει μόνο το στιγμιότυπο, οπότε αλλαγές φαίνονται από την επόμενη μέρα.
 """
-import io, json, math, os, re, sys, zipfile, datetime, urllib.request, urllib.parse, collections
+import io, json, math, os, re, sys, time, zipfile, datetime, urllib.request, urllib.parse, collections
 from zoneinfo import ZoneInfo
 
 URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.static.data.latest.json.zip"
@@ -33,7 +33,8 @@ DIMOI = "data/dimoi.json"
 # Tesla Superchargers: δεν είναι στο Μητρώο ΜΥΦΑΗ, τους παίρνουμε από το OpenStreetMap (ODbL). Αν το Overpass δεν απαντήσει, μένει το αρχείο της προηγούμενης φοράς.
 TESLA = "data/tesla.json"
 TESLA_NET = "Tesla Supercharger"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]  # όρια δήμων (geoBoundaries GRC ADM3, Καλλικράτης)
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"]  # όρια δήμων (geoBoundaries GRC ADM3, Καλλικράτης)
 # Περιφέρειες (σειρά = δείκτης στη λίστα) και ταχυδρομικοί κώδικες (2 πρώτα ψηφία) → Περιφέρεια
 REGIONS = ["Αττική", "Κεντρική Μακεδονία", "Ανατολική Μακεδονία και Θράκη", "Δυτική Μακεδονία", "Ήπειρος", "Θεσσαλία",
            "Ιόνια Νησιά", "Δυτική Ελλάδα", "Στερεά Ελλάδα", "Πελοπόννησος", "Βόρειο Αιγαίο", "Νότιο Αιγαίο", "Κρήτη"]
@@ -312,6 +313,7 @@ def fetch_tesla():
             break
         except Exception as e:
             print("tesla: %s failed: %s" % (u, e))
+            time.sleep(5)
     if not data:
         return None
     out, seen = [], set()
