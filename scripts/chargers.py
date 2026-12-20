@@ -299,9 +299,11 @@ def _kw(v):
 
 def fetch_tesla():
     """[κλειδί, όνομα, πόλη, lat, lon, σημεία, max kW, ανοιχτός σε όλους (1/0/None), Τ.Κ.] από το OpenStreetMap· None αν αποτύχει."""
-    q = ('[out:json][timeout:90][bbox:34.7,19.3,41.8,29.7];nwr["amenity"="charging_station"]["brand"~"tesla",i];out center tags;'
-         'nwr["amenity"="charging_station"]["operator"~"tesla",i];out center tags;'
-         'nwr["amenity"="charging_station"]["name"~"supercharger",i];out center tags;')
+    # μόνο μέσα στην Ελλάδα (το bbox πιάνει και την Τουρκία)
+    q = ('[out:json][timeout:90];area["ISO3166-1"="GR"][admin_level=2]->.gr;'
+         'nwr["amenity"="charging_station"]["brand"~"tesla",i](area.gr);out center tags;'
+         'nwr["amenity"="charging_station"]["operator"~"tesla",i](area.gr);out center tags;'
+         'nwr["amenity"="charging_station"]["name"~"supercharger",i](area.gr);out center tags;')
     data = None
     for u in OVERPASS:
         try:
@@ -355,7 +357,9 @@ def tesla_rows():
     for n in new:
         m = min(old["l"], key=lambda o: dist_m(o, n), default=None)
         if m and dist_m(m, n) < 400:
-            n[1] = n[1] or m[1]
+            # ελληνικό όνομα από την προηγούμενη φορά, αν το OpenStreetMap έχει μόνο λατινικό
+            if not n[1] or (re.search("[α-ωΑ-Ω]", m[1]) and not re.search("[α-ωΑ-Ω]", n[1])):
+                n[1] = m[1]
             n[2] = n[2] or m[2]
             n[5] = n[5] or m[5]
             if n[7] is None:
