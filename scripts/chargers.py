@@ -9,7 +9,7 @@
   - data/chargers-snapshot.json : το νέο στιγμιότυπο (μία γραμμή ανά τοποθεσία)
 Την πρώτη φορά γράφει μόνο το στιγμιότυπο, οπότε αλλαγές φαίνονται από την επόμενη μέρα.
 """
-import io, json, math, os, re, sys, zipfile, datetime, urllib.request, collections
+import io, json, math, os, re, sys, time, zipfile, datetime, urllib.request, urllib.parse, collections
 from zoneinfo import ZoneInfo
 
 URL = "https://electrokinisi.yme.gov.gr/public/static_files/GR.IDRO.static.data.latest.json.zip"
@@ -29,7 +29,12 @@ KEEP_DAYS = 90
 MAX_CH = 600
 OTHER = "Άλλοι μικροί φορείς"
 ALL_OUT = "docs/market/chargers_all.json"
-DIMOI = "data/dimoi.json"  # όρια δήμων (geoBoundaries GRC ADM3, Καλλικράτης)
+DIMOI = "data/dimoi.json"
+# Tesla Superchargers: δεν είναι στο Μητρώο ΜΥΦΑΗ, τους παίρνουμε από το OpenStreetMap (ODbL). Αν το Overpass δεν απαντήσει, μένει το αρχείο της προηγούμενης φοράς.
+TESLA = "data/tesla.json"
+TESLA_NET = "Tesla Supercharger"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"]  # όρια δήμων (geoBoundaries GRC ADM3, Καλλικράτης)
 # Περιφέρειες (σειρά = δείκτης στη λίστα) και ταχυδρομικοί κώδικες (2 πρώτα ψηφία) → Περιφέρεια
 REGIONS = ["Αττική", "Κεντρική Μακεδονία", "Ανατολική Μακεδονία και Θράκη", "Δυτική Μακεδονία", "Ήπειρος", "Θεσσαλία",
            "Ιόνια Νησιά", "Δυτική Ελλάδα", "Στερεά Ελλάδα", "Πελοπόννησος", "Βόρειο Αιγαίο", "Νότιο Αιγαίο", "Κρήτη"]
@@ -285,6 +290,88 @@ def dimos_of(lat, lon):
     return best
 
 
+def _kw(v):
+    m = re.search(r"([\d.]+)\s*(kW|W)?", str(v or ""), re.I)
+    if not m:
+        return 0
+    x = float(m.group(1))
+    return x / 1000 if (m.group(2) or "").upper() == "W" or x > 2000 else x
+
+
+def fetch_tesla():
+    """[κλειδί, όνομα, πόλη, lat, lon, σημεία, max kW, ανοιχτός σε όλους (1/0/None), Τ.Κ.] από το OpenStreetMap· None αν αποτύχει."""
+    # μόνο μέσα στην Ελλάδα (το bbox πιάνει και την Τουρκία)
+    q = ('[out:json][timeout:90];area["ISO3166-1"="GR"][admin_level=2]->.gr;'
+         'nwr["amenity"="charging_station"]["brand"~"tesla",i](area.gr);out center tags;'
+         'nwr["amenity"="charging_station"]["operator"~"tesla",i](area.gr);out center tags;'
+         'nwr["amenity"="charging_station"]["name"~"supercharger",i](area.gr);out center tags;')
+    data = None
+    for u in OVERPASS:
+        try:
+            req = urllib.request.Request(u, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "ev-walletdrive-bot (github.com/Tsil22/ev-walletdrive)"})
+            data = json.loads(urllib.request.urlopen(req, timeout=120).read())
+            break
+        except Exception as e:
+            print("tesla: %s failed: %s" % (u, e))
+            time.sleep(5)
+    if not data:
+        return None
+    out, seen = [], set()
+    for e in data.get("elements") or []:
+        k = "OSM/%s/%s" % (e.get("type"), e.get("id"))
+        t = e.get("tags") or {}
+        c = e.get("center") or e
+        if k in seen or c.get("lat") is None:
+            continue
+        seen.add(k)
+        txt = " ".join(str(t.get(x) or "") for x in ("name", "brand", "operator", "network")).lower()
+        if "tesla" not in txt and "supercharger" not in txt:
+            continue
+        kw = max([_kw(v) for x, v in t.items() if x.startswith("socket:") and x.endswith(":output")] + [_kw(t.get("charging_station:output"))] + [0])
+        dc = any(x.startswith(("socket:type2_combo", "socket:tesla_supercharger", "socket:chademo")) for x in t)
+        # μόνο ταχυφορτιστές: όχι οι «Destination» (AC σε ξενοδοχεία κ.λπ.)
+        if "destination" in txt or not ("supercharger" in txt or dc or kw >= 50):
+            continue
+        pts = 0
+        try:
+            pts = int(t.get("capacity") or 0)
+        except ValueError:
+            pass
+        if not pts:
+            for x, v in t.items():
+                if x.startswith("socket:") and x.count(":") == 1 and str(v).isdigit():
+                    pts = max(pts, int(v))
+        acc = (t.get("access") or "").lower()
+        opn = 1 if t.get("authentication:none") == "yes" or "non-tesla" in txt else (0 if acc in ("customers", "private") else None)
+        name = re.sub(r"(?i)\btesla\b|\bsupercharger\b|[-–·,]", " ", t.get("name:el") or t.get("name") or "")
+        out.append([k, " ".join(name.split())[:50], " ".join(str(t.get("addr:city") or "").split())[:30],
+                    round(c["lat"], 5), round(c["lon"], 5), pts, round(kw or 250), opn, t.get("addr:postcode") or ""])
+    return out
+
+
+def tesla_rows():
+    """Superchargers από το OpenStreetMap, με συμπλήρωση από την προηγούμενη λήψη (π.χ. «ανοιχτός σε όλους»)."""
+    old = read_json(TESLA, {"l": []})
+    new = fetch_tesla()
+    if new is None or (old["l"] and len(new) < len(old["l"]) * 0.5):
+        print("tesla: kept %d stations from %s" % (len(old["l"]), old.get("updated")))
+        return old["l"]
+    for n in new:
+        m = min(old["l"], key=lambda o: dist_m(o, n), default=None)
+        if m and dist_m(m, n) < 400:
+            # ελληνικό όνομα από την προηγούμενη φορά, αν το OpenStreetMap έχει μόνο λατινικό
+            if not n[1] or (re.search("[α-ωΑ-Ω]", m[1]) and not re.search("[α-ωΑ-Ω]", n[1])):
+                n[1] = m[1]
+            n[2] = n[2] or m[2]
+            n[5] = n[5] or m[5]
+            if n[7] is None:
+                n[7] = m[7]
+    json.dump({"updated": datetime.date.today().isoformat(), "src": "OpenStreetMap (ODbL)", "l": new},
+              open(TESLA, "w", encoding="utf8"), ensure_ascii=False, indent=0)
+    print("tesla: %d Superchargers from OpenStreetMap" % len(new))
+    return new
+
+
 def write_all(locs, bad, stamp):
     """Όλες οι θέσεις για τη λίστα «Φορτιστές»: [δίκτυο, όνομα, πόλη, lat, lon, σημεία, max kW, τύποι (1 AC, 2 DC, 4 HPC), Περιφέρεια, χαλασμένα, δήμος, κλειδί σταθμού, ωράριο]
     ωράριο = δείκτης στη λίστα "h" (-1 = 24ωρο ή άγνωστο)"""
@@ -310,6 +397,16 @@ def write_all(locs, bad, stamp):
         # ο κωδικός «party/location_id» μένει προσωρινά στο τέλος, για να γίνει 12ο πεδίο μετά τον δήμο
         rows.append([net, "" if net == OTHER else v[1], v[2], v[3], v[4], v[5], v[6], mask, region_of(l, v[3], v[4]), bad.get(l["id"], 0),
                      hours_of(l), "%s/%s" % (l.get("party_id") or "", l["id"])])
+    # Tesla Superchargers (OpenStreetMap): χωρίς ζωντανή κατάσταση και τιμή· 14ο πεδίο = ανοιχτός και σε άλλα αυτοκίνητα (1/0/null)
+    tes = {}
+    for t in tesla_rows():
+        city = t[2]
+        if not city and rows:
+            near = min(rows, key=lambda r: (r[3] - t[3]) ** 2 + ((r[4] - t[4]) * 0.8) ** 2)
+            city = near[2]
+        rows.append([TESLA_NET, t[1] or ("Supercharger " + city).strip(), city, t[3], t[4], t[5], t[6], 4 if t[6] >= 150 else 2,
+                     region_of({"postal_code": t[8] if len(t) > 8 else ""}, t[3], t[4]), 0, "", t[0]])
+        tes[t[0]] = t[7]
     rows.sort(key=lambda r: (r[8], r[2], r[1]))
     keys = [r.pop() for r in rows]
     hl = [r.pop() for r in rows]
@@ -330,6 +427,8 @@ def write_all(locs, bad, stamp):
         r.append(idx.get(n, -1))
         r.append(k)
         r.append(hidx.get(h, -1))
+        if k in tes:
+            r.append(tes[k])
     dcs = []
     for n in names:
         if n not in cen:
