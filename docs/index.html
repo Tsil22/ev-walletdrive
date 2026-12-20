@@ -2666,9 +2666,9 @@ function subChg(){ if(!DB) return; try{ DB.doc("market/chargers").onSnapshot(sn=
 const CH_LL={ath:[37.98,23.73],skg:[40.64,22.94],pat:[38.25,21.73],her:[35.34,25.13],lar:[39.64,22.42],ioa:[39.67,20.85],vol:[39.36,22.94],kal:[37.04,22.11],kav:[40.94,24.41],alx:[40.85,25.87],rho:[36.43,28.22],cha:[35.51,24.02],cfu:[39.62,19.92]};
 
 // ---------- Λίστα φορτιστών ανά περιοχή (Μητρώο ΜΥΦΑΗ) + ζωντανή κατάσταση κάθε ~10 λεπτά ----------
-// Ζωντανή κατάσταση: ev-data.tsitas.gr (status.json κάθε ~10 λεπτά, δεδομένα ΜΥΦΑΗ, CC BY 4.0). Εφεδρικό: το δικό μας GitHub Action.
+// Ζωντανή κατάσταση: data.evorama.gr (πρώην ev-data.tsitas.gr· status.json κάθε ~10 λεπτά, δεδομένα ΜΥΦΑΗ, CC BY 4.0). Εφεδρικό: το δικό μας GitHub Action.
 // Κανόνες της πηγής: πρώτα meta.json (schema 1), χωρίς query strings, όχι πιο συχνά από κάθε 60΄΄, πάντα ορατή η αναφορά.
-const TS_URL="https://ev-data.tsitas.gr/v1/";
+const TS_URL="https://data.evorama.gr/v1/";
 const LIVE_URL="https://raw.githubusercontent.com/Tsil22/ev-walletdrive/live/status.json";
 const TS_META0={attribution:"Πηγή: ΜΥΦΑΗ – Υπουργείο Υποδομών και Μεταφορών, CC BY 4.0 (data.gov.gr/dataset/dimosios-prosvasima-simeia-fortisis)",
   disclaimer:"Τα δεδομένα προέρχονται από τους παρόχους μέσω ΜΥΦΑΗ και μπορεί να περιέχουν λάθη ή καθυστερήσεις. Δεν αποτελούν επίσημη πληροφόρηση."};
@@ -2726,7 +2726,7 @@ function renderHealth(){
   const wd=WX&&WX.updated; h+=row(T("Καιρός"),lvl(days(wd),0),when(wd));
   if(CC==="GR"){ const cd=CHG&&CHG.updated; h+=row(T("Νέοι και κλειστοί φορτιστές"),lvl(days(cd),0),when(cd)); }
   const pd=M&&M.updated; h+=row(T("Τιμές δικτύων"),lvl(days(pd),7),(pd?`${T("Τελευταία αλλαγή")}: <span>${when(pd)}</span>`:when(null)));
-  if(CC==="GR"){ const src=CL.live&&CL.live.src==="gh"?" · GitHub <span>(εφεδρικό)</span>":" · ev.tsitas.gr";
+  if(CC==="GR"){ const src=CL.live&&CL.live.src==="gh"?" · GitHub <span>(εφεδρικό)</span>":" · evorama.gr";
     if(CL.live){ const m=(Date.now()-Date.parse(CL.live.t))/60000, l=m<=30?0:m<=180?1:2;
       h+=row(T("Ελεύθεροι / σε χρήση"),l,"<span>"+(m<90?`πριν ${nf(Math.max(1,Math.round(m)),0)} λεπτά`:m<48*60?`πριν ${nf(Math.round(m/60),0)} ώρες`:`πριν ${nf(Math.round(m/1440),0)} μέρες`)+"</span>"+src); }
     else h+=row(T("Ελεύθεροι / σε χρήση"),CL.liveErr?2:1,T(CL.liveErr?"Δεν απαντά":"Έλεγχος…")); }
@@ -2738,7 +2738,7 @@ function renderHealth(){
 function clLiveMin(){ if(!CL.live) return null; const m=(Date.now()-Date.parse(CL.live.t))/60000; return isFinite(m)?Math.max(0,m):null }
 function renderSrc(){ const c=$("src_card"); if(!c) return; c.hidden=CC!=="GR"; if(CC!=="GR") return; const tm=tsMeta();
   $("src_body").innerHTML=`<p style="margin:0 0 8px"><b>Φορτιστές, τιμές επισκεπτών και κατάσταση</b><br><span>${esc(tm.attribution)}</span></p>
-    <p style="margin:0 0 8px"><span>Ζωντανή κατάσταση (ελεύθερος / σε χρήση / εκτός):</span> <a href="https://ev.tsitas.gr/" target="_blank" rel="noopener">ev.tsitas.gr</a></p>
+    <p style="margin:0 0 8px"><span>Ζωντανή κατάσταση (ελεύθερος / σε χρήση / εκτός):</span> <a href="https://evorama.gr/" target="_blank" rel="noopener">evorama.gr</a></p>
     <p style="margin:0 0 8px"><span>Όρια δήμων: geoBoundaries (CC BY).</span></p>
     <p style="margin:0">${esc(tm.disclaimer)}</p>`; }
 function clLiveAge(){ const m=clLiveMin(); return m!=null&&m<=30?m:null }
@@ -2776,7 +2776,7 @@ function renderCl(){ const box=$("cl_list"); if(!box) return; const D=CL.data, f
   $("cl_me").hidden=!D; $("cl_vw").hidden=!D; segSet("cl_vw",f.v==="map"?"map":"list"); if(!D) clmShow(false);
   const tm=tsMeta();
   $("cl_src").innerHTML=`<span>${esc(tm.attribution)}.</span> `+(D&&D.dimoi?`<span>Όρια δήμων: geoBoundaries (CC BY).</span> `:"")
-    +(lm!=null&&age==null?`<span>Δεν ήρθαν πρόσφατα δεδομένα για το αν είναι ελεύθεροι. Δοκιμάζουμε ξανά σε λίγο.</span> `:CL.live&&CL.live.src==="ts"?`<span>Ελεύθερος / σε χρήση:</span> <a href="https://ev.tsitas.gr/" target="_blank" rel="noopener">ev.tsitas.gr</a>, <span>ανανεώνεται κάθε ~10 λεπτά.</span> `:age!=null?`<span>Η κατάσταση (ελεύθερος / σε χρήση) ανανεώνεται κάθε ~10 λεπτά.</span> `:D?"":`<span>Η ζωντανή κατάσταση φαίνεται στην εφαρμογή Android και στη σελίδα της εφαρμογής.</span> `)
+    +(lm!=null&&age==null?`<span>Δεν ήρθαν πρόσφατα δεδομένα για το αν είναι ελεύθεροι. Δοκιμάζουμε ξανά σε λίγο.</span> `:CL.live&&CL.live.src==="ts"?`<span>Ελεύθερος / σε χρήση:</span> <a href="https://evorama.gr/" target="_blank" rel="noopener">evorama.gr</a>, <span>ανανεώνεται κάθε ~10 λεπτά.</span> `:age!=null?`<span>Η κατάσταση (ελεύθερος / σε χρήση) ανανεώνεται κάθε ~10 λεπτά.</span> `:D?"":`<span>Η ζωντανή κατάσταση φαίνεται στην εφαρμογή Android και στη σελίδα της εφαρμογής.</span> `)
     +(D&&D.h&&D.h.length?`<span>Ωράριο: από το Μητρώο, μπορεί να αλλάζει (π.χ. εορταστικό).</span> `:"")+(CL.schemaBad?`<span class="warnc">Η πηγή της ζωντανής κατάστασης άλλαξε μορφή. Ενημέρωσε την εφαρμογή.</span> `:"")+`<br><span>${esc(tm.disclaimer)}</span>`;  if(!D){ box.innerHTML=""; $("cl_more").hidden=true; $("cl_sum").textContent=T(CL.loading?"Φόρτωση…":"Η λίστα φαίνεται στην εφαρμογή Android και στη σελίδα της εφαρμογής."); return; }
   let c=f.t==="@me"?CL.me:f.t&&CL.towns&&CL.towns.find(t=>t.n===f.t), dz=null;
   // δήμος χωρίς φορτιστή στο Μητρώο: οι κοντινότεροι γύρω από το κέντρο του
@@ -3648,7 +3648,7 @@ function foldRows(){ try{
  renderHome=w(renderHome,foldRows); renderChg=w(renderChg,foldRows); renderRem=w(renderRem,foldRows); renderBatMini=w(renderBatMini,foldRows);}
 // οι μεγάλες εξηγήσεις κρύβονται· πατάς ⓘ για να τις δεις
 const HLP_IDS=["l_eff","l_mNote","l_saveNote","l_tempNote","rem_note"];
-const HLP_KEEP=/CC BY|Πηγή|Source|Quelle|Fonte|Fuente|©|OpenStreetMap|ΜΥΦΑΗ|geoBoundaries|ev\.tsitas/i;
+const HLP_KEEP=/CC BY|Πηγή|Source|Quelle|Fonte|Fuente|©|OpenStreetMap|ΜΥΦΑΗ|geoBoundaries|ev\.tsitas|evorama/i;
 function helpInit(){ document.querySelectorAll("main .view .card").forEach(c=>{ if(c.__hlp) return;
   const ns=[...c.children].filter(x=>x.matches("p.note")&&!x.classList.contains("warnc")&&(!x.id||HLP_IDS.includes(x.id))&&!HLP_KEEP.test(x.textContent));
   if(!ns.length) return; c.__hlp=1; ns.forEach(x=>x.classList.add("hlp"));

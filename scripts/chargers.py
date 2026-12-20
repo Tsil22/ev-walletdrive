@@ -325,7 +325,7 @@ def write_all(locs, bad, stamp):
             cen[n] = (a, round(sum(c[1] for c in p[0]) / len(p[0]), 4), round(sum(c[0] for c in p[0]) / len(p[0]), 4))
     names = sorted(cen) or sorted({n for n in dm if n})
     idx = {n: i for i, n in enumerate(names)}
-    # 12ο πεδίο: κλειδί σταθμού «party/location_id», ίδιο με το «k» του ev-data.tsitas.gr (ζωντανή κατάσταση)
+    # 12ο πεδίο: κλειδί σταθμού «party/location_id», ίδιο με το «k» του data.evorama.gr (πρώην ev-data.tsitas.gr) (ζωντανή κατάσταση)
     for r, n, k, h in zip(rows, dm, keys, hl):
         r.append(idx.get(n, -1))
         r.append(k)
