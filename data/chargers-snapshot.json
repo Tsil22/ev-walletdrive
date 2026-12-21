@@ -1,4 +1,4 @@
-{"date":"2026-12-20","since":"2026-12-07","locs":{
+{"date":"2026-12-21","since":"2026-12-07","locs":{
 "GR-2E4-S0eb5b75743-L":["DAEM SA","Πλατεία Ελευθερίας","Αθήνα",37.98056,23.7209,2,16,0],
 "GR-2E4-S1aebf45f8d-L":["DAEM SA","Σεράφειο #1","Αθήνα",37.9731,23.7063,1,22,0],
 "GR-2E4-S2010e9d2f0-L":["DAEM SA","Ευμολπιδών","Αθήνα",37.97998,23.71138,2,16,0],
@@ -559,7 +559,7 @@
 "GR-EMU-S2195701980608739277063937-L":["EV Loader","Marina Suites (Guests Only)","Alimos",37.90658,23.71917,2,11,0],
 "GR-EMU-S2196219676667569508456936-L":["EV Loader","SEM Estate & Mobility","Artemis",37.96329,23.98278,2,22,0],
 "GR-EMU-S2218531038739812654650119-L":["EV Loader","Serafeio Athletic Complex","Athina",37.97312,23.70644,2,11,0],
-"GR-EMU-S2222348723729277151701734-L":["EV Loader","Naxos Island Hotel","Naxos",37.0748,25.35156,1,11,0],
+"GR-EMU-S2222348723729277151701734-L":["EV Loader","Naxos Island Hotel","Naxos",37.07485,25.35189,1,11,0],
 "GR-EMU-S2224464177705415479065128-L":["EV Loader","Pefki Islands Resort & Island Blue Hotel","Rodos",36.07134,28.05648,1,22,0],
 "GR-EMU-S2225484379691032287280812-L":["EV Loader","Akrogiali Restaurant","Greece",37.69912,26.74487,1,11,0],
 "GR-EMU-S2230690954761762675275475-L":["EV Loader","Camping Loutsa","Foinikounta",36.80411,21.8221,2,22,0],
@@ -669,7 +669,7 @@
 "GR-EMU-S7031094252390838091389094-L":["EV Loader","Thassos Hotel Grand Beach","Thassos",40.62545,24.56171,1,22,0],
 "GR-EMU-S7078391518882312101791371-L":["EV Loader","White Balance","Argiroupoli",37.89981,23.74939,1,11,0],
 "GR-EMU-S7170514357781432688636505-L":["EV Loader","ANATOLIA HOTEL","Komotini",41.12118,25.41157,1,22,0],
-"GR-EMU-S7252496210728515723289595-L":["EV Loader","Hotel Fedra","Thasos",40.7309,24.76035,2,11,0],
+"GR-EMU-S7252496210728515723289595-L":["EV Loader","Enavlion Elegance","Thasos",40.7309,24.76035,2,11,0],
 "GR-EMU-S7271134398837541967638323-L":["EV Loader","Niki's Dream Luxury Apartments (Guests Only)","Chania",35.5125,24.03588,1,11,0],
 "GR-EMU-S7351215167282237901889147-L":["EV Loader","Kalami Suites","Livadi",37.14455,24.51329,1,22,0],
 "GR-EMU-S7442456297522775317859813-L":["EV Loader","Anemos Villas","Greece",38.66997,20.94492,1,22,0],
