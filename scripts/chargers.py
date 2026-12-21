@@ -360,7 +360,11 @@ def tesla_rows():
         if m and dist_m(m, n) < 400:
             # ελληνικό όνομα από την προηγούμενη φορά, αν το OpenStreetMap έχει μόνο λατινικό
             if not n[1] or (re.search("[α-ωΑ-Ω]", m[1]) and not re.search("[α-ωΑ-Ω]", n[1])):
-                n[1] = m[1]
+                # δύο σταθμοί δίπλα (π.χ. «Psathopyrgos North / South», ένας σε κάθε ρεύμα): κρατάμε την κατεύθυνση
+                d = next((g for e, g in (("north", "Βόρεια"), ("south", "Νότια"), ("east", "Ανατολικά"), ("west", "Δυτικά"))
+                          if re.search(r"\b%s\b" % e, n[1], re.I)), "")
+                base = re.sub(r"\s+(Βόρεια|Νότια|Ανατολικά|Δυτικά)$", "", m[1]) if d else m[1]
+                n[1] = (base + " " + d).strip() if d and not base.endswith(d) else m[1]
             n[2] = n[2] or m[2]
             n[5] = n[5] or m[5]
             if n[7] is None:
