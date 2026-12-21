@@ -300,11 +300,10 @@ def _kw(v):
 
 def fetch_tesla():
     """[κλειδί, όνομα, πόλη, lat, lon, σημεία, max kW, ανοιχτός σε όλους (1/0/None), Τ.Κ.] από το OpenStreetMap· None αν αποτύχει."""
-    # μόνο μέσα στην Ελλάδα (το bbox πιάνει και την Τουρκία)
-    q = ('[out:json][timeout:90];area["ISO3166-1"="GR"][admin_level=2]->.gr;'
-         'nwr["amenity"="charging_station"]["brand"~"tesla",i](area.gr);out center tags;'
-         'nwr["amenity"="charging_station"]["operator"~"tesla",i](area.gr);out center tags;'
-         'nwr["amenity"="charging_station"]["name"~"supercharger",i](area.gr);out center tags;')
+    # bbox (γρήγορο· το area της Ελλάδας κάνει timeout στο Overpass)· η Τουρκία φεύγει πιο κάτω με τα όρια των δήμων
+    q = ('[out:json][timeout:60][bbox:34.7,19.3,41.8,29.7];nwr["amenity"="charging_station"]["brand"~"tesla",i];out center tags;'
+         'nwr["amenity"="charging_station"]["operator"~"tesla",i];out center tags;'
+         'nwr["amenity"="charging_station"]["name"~"supercharger",i];out center tags;')
     data = None
     for u in OVERPASS:
         try:
@@ -321,7 +320,7 @@ def fetch_tesla():
         k = "OSM/%s/%s" % (e.get("type"), e.get("id"))
         t = e.get("tags") or {}
         c = e.get("center") or e
-        if k in seen or c.get("lat") is None:
+        if k in seen or c.get("lat") is None or not dimos_of(c["lat"], c["lon"]):
             continue
         seen.add(k)
         txt = " ".join(str(t.get(x) or "") for x in ("name", "brand", "operator", "network")).lower()
