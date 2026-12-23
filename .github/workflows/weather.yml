@@ -1,0 +1,42 @@
+name: daily weather
+# Ο καιρός (Open-Meteo) για το docs/market/weather.json, χωρίς να εξαρτάται από τις εργασίες του Claude.
+# Οι ώρες είναι UTC. Το GitHub συχνά καθυστερεί, γι' αυτό υπάρχουν εφεδρικές· αν το αρχείο είναι ήδη σημερινό, δεν ξαναγράφεται.
+on:
+  schedule:
+    - cron: "20 22 * * *"
+    - cron: "20 2 * * *"
+    - cron: "50 4 * * *"
+    - cron: "20 8 * * *"
+  # Αν κάποια εργασία ανεβάσει παλιό καιρό, τον ξαναφέρνουμε αμέσως στον σημερινό.
+  # (Τα commits αυτού του workflow δεν το ξαναξεκινούν.)
+  push:
+    branches: [main]
+    paths: ["docs/market/weather.json", "scripts/weather.py", ".github/workflows/weather.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: weather
+  cancel-in-progress: false
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Run weather.py
+        run: python3 -I scripts/weather.py
+      - name: Commit and push (only the weather file)
+        run: |
+          git add docs/market/weather.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="EV WalletDrive bot" -c user.email=Tsil22@users.noreply.github.com commit -q -m "Weather $(TZ=Europe/Athens date +%F) (GitHub Action)"
+          for i in 1 2 3 4; do git -c user.name="EV WalletDrive bot" -c user.email=Tsil22@users.noreply.github.com pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done
+          exit 1
+      - name: Healthchecks.io ping
+        if: success()
+        env:
+          HC: ${{ secrets.HC_PING_KEY }}
+        run: '[ -z "$HC" ] || curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/$HC/weather?create=1" || true'
