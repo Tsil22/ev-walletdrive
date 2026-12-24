@@ -1,4 +1,4 @@
-{"date":"2026-12-23","since":"2026-12-07","locs":{
+{"date":"2026-12-24","since":"2026-12-07","locs":{
 "GR-2E4-S0eb5b75743-L":["DAEM SA","Πλατεία Ελευθερίας","Αθήνα",37.98056,23.7209,2,16,0],
 "GR-2E4-S1aebf45f8d-L":["DAEM SA","Σεράφειο #1","Αθήνα",37.9731,23.7063,1,22,0],
 "GR-2E4-S2010e9d2f0-L":["DAEM SA","Ευμολπιδών","Αθήνα",37.97998,23.71138,2,16,0],
@@ -1952,6 +1952,7 @@
 "GR-NRG-S129959":["NRG incharge","Deloitte","Μαρούσι",38.03956,23.80543,17,11,0],
 "GR-NRG-S129960":["NRG incharge","VISTA LUXURY SUITES PARADISOS","Παράδεισος",40.10214,23.77737,1,22,0],
 "GR-NRG-S129961":["NRG incharge","Koukoumi Vegan Hotel","Άνω Μερά",37.44345,25.40099,1,22,0],
+"GR-NRG-S129963":["NRG incharge","ΑΡΧΟΝΤΙΚΟ ΜΙΧΑΗΛ ΒΥΖΙΤΣΑ","Βυζίτσα",39.33343,23.1308,1,11,0],
 "GR-NRG-S129964":["NRG incharge","AVIN 4211_MAKRAION","Θεσσαλονίκη",40.48002,23.15518,1,22,0],
 "GR-NRG-S129975":["NRG incharge","Shell 239_ERMIS","Χανιά",35.51012,24.00969,2,85,1],
 "GR-NRG-S129976":["NRG incharge","INNSIDE BY MELIA ELOUNDA","ΕΛΟΥΝΤΑ",35.2429,25.72656,2,22,0],
@@ -3819,6 +3820,8 @@
 "GR-PPC-Scs43249-L":["ΔΕΗ blue","AB Food Market Filiatron","Filiatra",37.16772,21.58319,3,120,1],
 "GR-PPC-Scs43252-L":["ΔΕΗ blue","Ethniko Athlitiko Kentro Kerkyras,Kerkyra","Kerkyra",39.61163,19.9154,4,120,1],
 "GR-PPC-Scs43254-L":["ΔΕΗ blue","My Market, Mykonos","Mykonos",37.44174,25.39539,1,22,0],
+"GR-PPC-Scs43256-L":["ΔΕΗ blue","AIA Shopping Area Factory outlet","Spata",37.92158,23.92727,18,480,1],
+"GR-PPC-Scs43258-L":["ΔΕΗ blue","Imperial Hotel Agrinio, Agrinio","Agrinio",38.62476,21.3991,2,30,1],
 "GR-TC0-SSMILEENERGYFLORINA-L":["Άλλοι μικροί φορείς","Smile Energy Florina","Florina",40.78976,21.42989,1,160,1],
 "GR-TM0-S1040":["Άλλοι μικροί φορείς","Car Wash Αίγιο","ΑΙΓΙΟ",38.24506,22.08576,3,180,1],
 "GR-TOT-S10":["TotalEnergies","Bebis Hotel","Κουτσουπιά Αγιάς Λάρισας",39.81881,22.80952,2,0,0],
@@ -4165,7 +4168,6 @@
 "GR-WAV-S26260":["Chargespot (Protergia)","Chargespot - Galaxias Aigio","Aigio",38.23685,22.09565,2,22,0],
 "GR-WAV-S27":["Chargespot (Protergia)","Chargespot - Atlantica Beach Resort Kos","Antimachia",36.75946,27.11249,6,22,0],
 "GR-WAV-S28":["Chargespot (Protergia)","Chargespot - Atlantica Belvedere Resort","Antimachia",36.76018,27.10739,4,22,0],
-"GR-WAV-S282":["Chargespot (Protergia)","Protergia Stock","Paiania",37.9341,23.88453,2,22,0],
 "GR-WAV-S284":["Chargespot (Protergia)","Chargespot - Village Shopping & More (2)","Athens",37.97426,23.6679,4,22,0],
 "GR-WAV-S285":["Chargespot (Protergia)","Chargespot - Parking Omonoia","Athens",37.98515,23.72371,1,22,0],
 "GR-WAV-S286":["Chargespot (Protergia)","Chargespot - Almyra Hotel","Chios",38.32355,26.15336,2,22,0],
