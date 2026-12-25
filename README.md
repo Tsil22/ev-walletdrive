@@ -13,6 +13,7 @@
 | `shim.js` | Γέφυρα για εκτός claude.ai: τιμές από `market/*.json`, δεδομένα μόνο στη συσκευή, αποθήκευση αρχείων |
 | `build.py` | Φτιάχνει το `docs/` από το `src/` |
 | `docs/` | Η σελίδα GitHub Pages και το περιεχόμενο της εφαρμογής Android |
+| `docs/places/` | Οικισμοί της Ελλάδας με αποστάσεις δρόμου για τη διαδρομή (© OpenStreetMap, ODbL) |
 | `docs/market/` | Τιμές και καιρός, ανανεώνονται κάθε μέρα |
 | `android/` | Η εφαρμογή Android (Capacitor) |
 
