@@ -1,4 +1,4 @@
-{"date":"2026-12-26","since":"2026-12-07","locs":{
+{"date":"2026-12-27","since":"2026-12-07","locs":{
 "GR-2E4-S0eb5b75743-L":["DAEM SA","Πλατεία Ελευθερίας","Αθήνα",37.98056,23.7209,2,16,0],
 "GR-2E4-S1aebf45f8d-L":["DAEM SA","Σεράφειο #1","Αθήνα",37.9731,23.7063,1,22,0],
 "GR-2E4-S2010e9d2f0-L":["DAEM SA","Ευμολπιδών","Αθήνα",37.97998,23.71138,2,16,0],
@@ -1069,7 +1069,7 @@
 "GR-HEC-SR049":["EKO (Charge&Go)","EKO Kalypso R049 - Koropi","Koropi",37.85796,23.83973,2,120,1],
 "GR-HEC-SR050":["EKO (Charge&Go)","EKO Kalypso R050 - Patra","Patra",38.27396,21.76014,2,80,1],
 "GR-HEC-SR051":["EKO (Charge&Go)","EKO Kalypso R051 - Gerakas","Gerakas",38.00957,23.85091,2,120,1],
-"GR-HEC-SR052":["EKO (Charge&Go)","EKO Kalypso R052 - Archangelos Rodos","Archangelos Rodos",36.2204,28.11297,2,60,1],
+"GR-HEC-SR052":["EKO (Charge&Go)","EKO Kalypso R052 - Archangelos Rodos","Archangelos Rodos",36.2204,28.11297,2,120,1],
 "GR-HEC-SR056":["EKO (Charge&Go)","BP Kalypso R056 - Veria","Veria",40.53794,22.20196,2,120,1],
 "GR-HEC-SR057":["EKO (Charge&Go)","BP Kalypso R057 - N. Heraklion","Iraklio",38.05074,23.76516,2,120,1],
 "GR-HEC-SR062":["EKO (Charge&Go)","BP Kalypso R062-MSS N.Erythraias to Ath.","N. Erythrea",38.11302,23.8239,2,50,1],
