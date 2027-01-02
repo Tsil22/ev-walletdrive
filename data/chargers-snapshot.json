@@ -1,4 +1,4 @@
-{"date":"2027-01-01","since":"2026-12-07","locs":{
+{"date":"2027-01-02","since":"2026-12-07","locs":{
 "GR-2E4-S0eb5b75743-L":["DAEM SA","Πλατεία Ελευθερίας","Αθήνα",37.98056,23.7209,2,16,0],
 "GR-2E4-S1aebf45f8d-L":["DAEM SA","Σεράφειο #1","Αθήνα",37.9731,23.7063,1,22,0],
 "GR-2E4-S2010e9d2f0-L":["DAEM SA","Ευμολπιδών","Αθήνα",37.97998,23.71138,2,16,0],
@@ -807,7 +807,7 @@
 "GR-FRZ-S143379":["Fortizo","Cityzen Pyrgos","Athens",37.98407,23.76037,2,22,0],
 "GR-FRZ-S146360":["Fortizo","Parking Aithrio","Marousi",38.04753,23.80455,2,22,0],
 "GR-FRZ-S154107":["Fortizo","Cityzen Fragkokklisias","Marousi",38.03944,23.80268,1,22,0],
-"GR-FRZ-S154458":["Fortizo","Cityzen Dikastiria Evelpidon","Athens",37.99497,23.7407,1,22,0],
+"GR-FRZ-S154458":["Fortizo","Cityzen Dikastiria Evelpidon","Athens",37.99497,23.7407,2,22,0],
 "GR-FRZ-S157231":["Fortizo","ΔΗΜΑΡΧΕΙΟ ΚΑΡΔΙΤΣΑΣ / CITY HALL KARDITSA","Karditsa",39.36586,21.92222,2,22,0],
 "GR-FRZ-S157240":["Fortizo","PARKING APOLLON","Chania",35.51076,24.02122,1,22,0],
 "GR-FRZ-S157889":["Fortizo","Sentido Unique Blue","Heraklion",35.33169,25.20956,2,22,0],
